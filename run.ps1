@@ -120,6 +120,9 @@ function Start-BackendServer {
     }
 
     $env:PYTHONPATH = "$backendDir;$env:PYTHONPATH"
+    if (-not $env:OPENBLAS_NUM_THREADS) { $env:OPENBLAS_NUM_THREADS = "1" }
+    if (-not $env:OMP_NUM_THREADS)      { $env:OMP_NUM_THREADS = "1" }
+    if (-not $env:MKL_NUM_THREADS)      { $env:MKL_NUM_THREADS = "1" }
 
     $venvPython = Join-Path $PSScriptRoot "venv\Scripts\python.exe"
     $proc = Start-Process -FilePath $venvPython `

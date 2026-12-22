@@ -27,6 +27,25 @@ app = FastAPI(
     version="1.0.0"
 )
 
+class NebulaPrefixMiddleware:
+    """Normalize /NEBULA/api/... requests to /api/... so API routes work
+    identically whether served at / or behind a /NEBULA prefix."""
+
+    def __init__(self, asgi_app):
+        self.asgi_app = asgi_app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") == "http":
+            path = scope.get("path", "")
+            if path == "/NEBULA/api" or path.startswith("/NEBULA/api/"):
+                scope = dict(scope)
+                scope["path"] = path[len("/NEBULA"):]
+                raw_path = scope.get("raw_path")
+                if isinstance(raw_path, (bytes, bytearray)) and raw_path.startswith(b"/NEBULA/api"):
+                    scope["raw_path"] = raw_path[len(b"/NEBULA"):]
+        await self.asgi_app(scope, receive, send)
+
+
 # Add CORS middleware
 _allowed_origins = os.environ.get("ALLOWED_ORIGINS", "*").split(",")
 app.add_middleware(
@@ -36,6 +55,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(NebulaPrefixMiddleware)
 
 # Initialize viewer
 viewer = MetabolicViewer()
@@ -814,8 +834,9 @@ async def get_ec_domains(ec_number: str):
 @app.get("/api/ec/{ec_number}/accessions")
 async def list_ec_accessions(ec_number: str):
     """
-    Instantly list all UniProt accessions for an EC number.
-    No external API calls — pure local lookup from gene_mapper.
+    List candidate UniProt accessions for an EC number.
+    Uses O(1) local lookup from gene_mapper/domains with a cached,
+    reviewed-first UniProtKB fallback when an EC is not precomputed locally.
     """
     if not re.match(r'^\d+(\.\d+){3}$', ec_number):
         raise HTTPException(
@@ -823,7 +844,7 @@ async def list_ec_accessions(ec_number: str):
             detail="Invalid EC number format. Must be in format N.N.N.N (e.g., 1.1.1.1)"
         )
     try:
-        result = viewer.list_ec_accessions(ec_number)
+        result = await asyncio.to_thread(viewer.list_ec_accessions, ec_number)
         if result.get('error'):
             raise HTTPException(status_code=404, detail=result['error'])
         return result
@@ -848,6 +869,26 @@ async def get_accession_domains(accession: str, organism_code: str = ""):
     except Exception as e:
         logger.error(f"Error fetching accession domains: {e}")
         raise HTTPException(status_code=500, detail="Failed to fetch accession domain data")
+
+@app.get("/api/accession/{accession}/pdb")
+async def get_accession_pdb(accession: str):
+    """
+    Get PDB structures for a UniProt accession.
+    """
+    accession = accession.strip().upper()
+    if not accession:
+        raise HTTPException(status_code=400, detail="Accession is required")
+    
+    try:
+        result = await viewer.get_pdb_structures(accession)
+        if result.get('error'):
+            raise HTTPException(status_code=500, detail=result['error'])
+        return result
+    except HTTPException as he:
+        raise he
+    except Exception as e:
+        logger.error(f"Error fetching PDB structures: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch PDB structures")
 
 @app.post("/api/smiles")
 async def get_smiles(payload: dict):
@@ -1028,8 +1069,11 @@ if _docs_images_dir.exists():
     # Same images under /api so they resolve through the API base URL (works under the /NEBULA/ prefix)
     app.mount("/api/docs-assets", StaticFiles(directory=_docs_images_dir), name="docs-images-api")
 
-# Serve frontend static files
-app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="frontend")
+# Serve frontend static files under /NEBULA first (matching Vite base: '/NEBULA/'),
+# then at / so both http://localhost:8020/NEBULA/ and http://localhost:8020/ work cleanly.
+if STATIC_DIR.exists():
+    app.mount("/NEBULA", StaticFiles(directory=STATIC_DIR, html=True), name="frontend-nebula")
+    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="frontend")
 
 # Startup Event
 @app.on_event("startup")

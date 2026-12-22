@@ -105,6 +105,9 @@ start_backend() {
     fi
     
     export PYTHONPATH=$PYTHONPATH:$(pwd)
+    export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-1}"
+    export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
+    export MKL_NUM_THREADS="${MKL_NUM_THREADS:-1}"
     python3 -m uvicorn app.main:app --reload --port 8020 --host 0.0.0.0 &
     local pid=$!
     echo $pid > "$BACKEND_PID_FILE"

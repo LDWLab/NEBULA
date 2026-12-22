@@ -1,45 +1,58 @@
 from fastapi import HTTPException, BackgroundTasks
 from fastapi.responses import FileResponse
+import asyncio
 import pandas as pd
 import numpy as np
 from typing import Dict, Optional, List
 import json
+import re
 import tempfile
 import os
 import threading
 from pathlib import Path
 
 from app.utils.helpers import create_backtrack_df, parse_ec_list, add_compound_generation
-from app.core.uniprot import get_uniprot_entries_from_mapper, integrate_ecod_data, filter_important_features, list_accessions_for_ec, get_single_uniprot_entry
+from app.core.uniprot import (
+    EcodIndex,
+    EcProteinIndex,
+    EC_TOKEN_RE,
+    fetch_uniprot_by_accession,
+    filter_important_features,
+    get_single_uniprot_entry,
+    get_uniprot_entries_from_mapper,
+    integrate_ecod_data,
+    list_accessions_for_ec,
+)
 from app.core.hypergraph import HyperGraph, find_pathways, collect_flat_reactions
 
-def get_uniprot_from_ec(ec_number, domains_df):
-    """
-    Get domain information from domains.csv based on EC number
+
+def get_uniprot_from_ec(ec_number: str, domains_df: pd.DataFrame) -> List[Dict]:
+    """Get domain information from domains.csv using exact EC token matching
+    (not regex substring matching) in deterministic order.
     """
     try:
-        # Clean the EC number (remove any whitespace and ensure proper format)
         ec_number = ec_number.strip()
-        
-        # Filter based on EC number and select only the required columns
-        result_df = domains_df[domains_df['ec'].str.contains(ec_number, na=False)][
-            ['organism_name', 'domain_id', 'A', 'X', 'H', 'T', 'F', 'range', 'length']
-        ]
-        
-        # Fill any NaN values with empty strings
-        # result_df = result_df.fillna('')
-        
-        # Convert to list of dictionaries
-        results = result_df.to_dict('records')
-        
-        if len(results) > 3:
-            results = results[:3]
-        
-        return results
-        
+        if not ec_number or domains_df is None or domains_df.empty:
+            return []
+
+        def _has_exact_ec(ec_val) -> bool:
+            if pd.isna(ec_val):
+                return False
+            tokens = [t.strip() for t in EC_TOKEN_RE.split(str(ec_val)) if t.strip()]
+            return ec_number in tokens
+
+        mask = domains_df['ec'].apply(_has_exact_ec)
+        cols = [c for c in ['accession', 'organism_name', 'domain_id', 'A', 'X', 'H', 'T', 'F', 'range', 'length'] if c in domains_df.columns]
+        result_df = domains_df.loc[mask, cols].drop_duplicates().copy()
+        sort_cols = [c for c in ['organism_name', 'accession', 'domain_id'] if c in result_df.columns]
+        if sort_cols:
+            result_df = result_df.sort_values(sort_cols, kind='mergesort')
+        result_df = result_df.where(pd.notna(result_df), None)
+        return result_df.to_dict('records')
     except Exception as e:
         print(f"Error reading domains data: {e}")
         return []
+
 
 class MetabolicViewer:
     def __init__(self):
@@ -51,12 +64,23 @@ class MetabolicViewer:
         self.df = pd.read_csv(DATA_DIR / "simulations.csv")
         self.generation_df = pd.read_csv(DATA_DIR / "generations.csv")
         self.domain_df = pd.read_csv(DATA_DIR / "domains.csv")
-        self.ecod_df = pd.read_csv(DATA_DIR / "ecod_domains.csv")
         self.cof_df = pd.read_csv(DATA_DIR / "cofactors.csv")
         self.cofactors = self.cof_df.loc[:, 'Compound ID'].tolist()
         
-        with open(DATA_DIR / "gene_mapper.json", "r") as f:
+        with open(DATA_DIR / "gene_mapper.json", "r", encoding="utf-8") as f:
             self.gene_mapper = json.load(f)
+
+        # Build O(1) startup indexes (streams ecod_domains.csv directly instead of retaining a 734k-row DataFrame)
+        self.ecod_index = EcodIndex(
+            ecod_csv_path=DATA_DIR / "ecod_domains.csv",
+            domain_df=self.domain_df,
+            hierarchy_path=DATA_DIR / "ecod_hierarchy.json",
+        )
+        self.ec_index = EcProteinIndex(
+            gene_mapper=self.gene_mapper,
+            domain_df=self.domain_df,
+            ecod_accessions=self.ecod_index.accessions,
+        )
         
         # processing the data
         self.generation_df.set_index("compound_id", inplace=True)
@@ -69,17 +93,23 @@ class MetabolicViewer:
         self.hypergraph = HyperGraph.from_dataframe(self.df)
 
     async def get_ec_data(self, ec_number: str) -> Dict:
-        """Get UniProt data for an EC number"""
+        """Get local domain records for an exact EC number from domains.csv"""
         try:
-            uniprot_data = get_uniprot_from_ec(ec_number, self.domain_df)
-            return {"data": uniprot_data}
+            uniprot_data = self.ec_index.get_domain_rows(ec_number)
+            return {"data": uniprot_data, "total": len(uniprot_data)}
         except Exception as e:
             return {"error": str(e)}
         
     async def get_ec_uniprot_data(self, ec_number: str) -> Dict:
         """Get UniProt data for an EC number"""
         try:
-            entries = get_uniprot_entries_from_mapper(ec_number, self.gene_mapper)
+            entries = await asyncio.to_thread(
+                get_uniprot_entries_from_mapper,
+                ec_number,
+                self.gene_mapper,
+                self.ec_index,
+                self.ecod_index.accessions,
+            )
             entries = [filter_important_features(entry) for entry in entries]
             return {"data": entries}
         except Exception as e:
@@ -88,32 +118,114 @@ class MetabolicViewer:
     async def get_ec_domains(self, ec_number: str) -> Dict:
         """Get integrated domain data for an EC number"""
         try:
-            entries = get_uniprot_entries_from_mapper(ec_number, self.gene_mapper)
+            entries = await asyncio.to_thread(
+                get_uniprot_entries_from_mapper,
+                ec_number,
+                self.gene_mapper,
+                self.ec_index,
+                self.ecod_index.accessions,
+            )
             entries = [filter_important_features(entry) for entry in entries]
-            entries = integrate_ecod_data(entries, self.ecod_df, self.domain_df)
+            entries = integrate_ecod_data(entries, ecod_index=self.ecod_index)
             return {"data": entries}
         except Exception as e:
             return {"error": str(e)}
 
     def list_ec_accessions(self, ec_number: str) -> Dict:
-        """Instantly list all accessions for an EC number (no network calls)"""
+        """List candidate accessions for an EC number (O(1) local lookup with cached UniProt fallback)"""
         try:
-            accessions = list_accessions_for_ec(ec_number, self.gene_mapper)
+            accessions = list_accessions_for_ec(
+                ec_number,
+                self.gene_mapper,
+                ec_index=self.ec_index,
+                ecod_accessions=self.ecod_index.accessions,
+            )
             return {"data": accessions}
         except Exception as e:
             return {"error": str(e)}
 
     async def get_single_accession_domains(self, accession: str, organism_code: str = "") -> Dict:
-        """Fetch domain data for a single accession"""
+        """Fetch domain data for a single accession (off the event loop, using shared UniProt cache)"""
         try:
-            entry = get_single_uniprot_entry(accession, organism_code=organism_code)
+            entry = await asyncio.to_thread(
+                get_single_uniprot_entry,
+                accession,
+                organism_code,
+            )
             if entry is None:
                 return {"error": f"Could not fetch entry for {accession}"}
             entry = filter_important_features(entry)
-            entries = integrate_ecod_data([entry], self.ecod_df, self.domain_df)
+            entries = integrate_ecod_data([entry], ecod_index=self.ecod_index)
             return {"data": entries[0] if entries else None}
         except Exception as e:
             return {"error": str(e)}
+
+    async def get_pdb_structures(self, accession: str) -> Dict:
+        """Get experimental PDB structures for a UniProt accession.
+
+        Uses UniProt's own PDB cross-references (reusing the cached UniProt entry
+        fetched for domains). Filters out entries with resolution > 5 A or no
+        numeric resolution (e.g. NMR), keeps one representative (finest resolution)
+        per chain count, and sorts by largest chain count first, then finest
+        resolution and PDB ID.
+        """
+        entry = await asyncio.to_thread(fetch_uniprot_by_accession, accession)
+        if entry is None:
+            return {"error": f"Could not fetch UniProt entry for {accession}"}
+
+        pdb_xrefs = []
+        for xref in entry.get("uniProtKBCrossReferences", []):
+            if xref.get("database") == "PDB":
+                props = {p["key"]: p.get("value", "") for p in xref.get("properties", [])}
+                pdb_xrefs.append((xref.get("id", ""), props))
+
+        # Parse resolution and chain count; discard >5 A or non-numeric resolution
+        candidates = []
+        for pdb_id, props in pdb_xrefs:
+            res_str = props.get("Resolution", "-")
+            chains_str = props.get("Chains", "")
+            try:
+                resolution = float(res_str.replace("A", "").replace("Å", "").strip())
+            except ValueError:
+                continue
+            if resolution > 5.0:
+                continue
+            chain_letters = chains_str.split("=", 1)[0].split("/")
+            chain_count = sum(1 for c in chain_letters if c.strip())
+            if chain_count == 0:
+                chain_count = 1
+            candidates.append({
+                "pdb_id": pdb_id,
+                "resolution": resolution,
+                "chain_count": chain_count,
+                "chains": chains_str,
+                "method": props.get("Method", "-"),
+            })
+
+        # Keep finest resolution per chain count
+        best_per_chain = {}
+        for c in candidates:
+            existing = best_per_chain.get(c["chain_count"])
+            if existing is None or (c["resolution"], c["pdb_id"].upper()) < (existing["resolution"], existing["pdb_id"].upper()):
+                best_per_chain[c["chain_count"]] = c
+
+        pdb_entries = sorted(
+            best_per_chain.values(),
+            key=lambda e: (-e["chain_count"], e["resolution"], e["pdb_id"].upper()),
+        )
+        pdb_entries = [
+            {
+                "pdb_id": e["pdb_id"].upper(),
+                "resolution": e["resolution"],
+                "chain_count": e["chain_count"],
+                "chains": e["chains"],
+                "method": e["method"],
+                "structure_url": f"https://files.rcsb.org/download/{e['pdb_id'].upper()}.cif",
+                "bcif_url": f"https://www.ebi.ac.uk/pdbe/entry-files/download/{e['pdb_id'].lower()}.bcif",
+            }
+            for e in pdb_entries
+        ]
+        return {"pdb_entries": pdb_entries, "total": len(pdb_entries)}
 
     async def get_backtrace(self, target: str, source: str=None, skip_cofactor=True) -> Dict:
         """
