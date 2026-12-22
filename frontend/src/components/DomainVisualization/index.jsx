@@ -22,19 +22,20 @@ const DomainVisualization = ({
   const vizRef = useRef(null);
 
   const findSequenceBounds = useCallback(() => {
-    if (!proteinData?.domains) return { min: 0, max: 1000 };
-    let min = Number.MAX_SAFE_INTEGER;
-    let max = 0;
-    proteinData.domains.forEach(domain => {
-      domain.ranges.forEach(range => {
-        min = Math.min(min, range.start);
-        max = Math.max(max, range.end);
+    let max = Number(proteinData?.sequence_length || proteinData?.sequence?.length || 0);
+    (proteinData?.domains || []).forEach(domain => {
+      (domain.ranges || []).forEach(range => {
+        if (typeof range?.end === 'number') {
+          max = Math.max(max, range.end);
+        }
       });
     });
-    min = Math.max(0, min);
-    // Use protein sequence length if available, otherwise use max domain end
-    const seqLen = proteinData.sequence?.length;
-    if (seqLen && seqLen > max) max = seqLen;
+    (proteinData?.features || []).forEach(feature => {
+      if (typeof feature?.location?.end === 'number') {
+        max = Math.max(max, feature.location.end);
+      }
+    });
+    if (max <= 1) return { min: 1, max: 1000 };
     return { min: 1, max };
   }, [proteinData]);
 
@@ -139,7 +140,7 @@ const DomainVisualization = ({
                style={{ left: `${bp.left}px`, width: `${Math.max(bp.width, 4)}px`,
                         top: `${BAR_CENTER - BS_H / 2}px`, height: `${BS_H}px`,
                         backgroundColor: '#ef4444', opacity: 0.8, zIndex: 2 }}
-               title={`${bp.f.type}: residues ${bp.f.location.start}-${bp.f.location.end}`} />
+               title={`${bp.f.type}${bp.f.description ? `: ${bp.f.description}` : ''} – residues ${bp.f.location.start}-${bp.f.location.end}`} />
         ))}
 
         {/* Active sites – overlaid ON the bar, even shorter, hoverable */}
