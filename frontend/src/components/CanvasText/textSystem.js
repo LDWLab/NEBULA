@@ -138,15 +138,16 @@ const textFill = (item, kind, theme) => {
   return `rgb(${theme.primary})`;
 };
 
-const font = (item, fontScale) => {
+const font = (item, fontScale, sizeOverride = null) => {
   const scale = item.kind === TEXT_BOX ? 1 : fontScale;
-  const size = Math.max(4, item.fontSize * scale);
+  const baseSize = sizeOverride !== null ? sizeOverride : item.fontSize;
+  const size = Math.max(4, baseSize * scale);
   const italic = item.fontStyle === 'italic' ? 'italic ' : '';
   return { css: `${italic}${item.fontWeight || '400'} ${size}px ${item.fontFamily}`, size };
 };
 
 export const drawCanvasText = (ctx, items, nodeMap, options) => {
-  const { transform, fontScale = 1, theme, selectedId, layoutCache, showLabels, showSubtitles } = options;
+  const { transform, fontScale = 1, theme, selectedId, layoutCache, showLabels, showSubtitles, getLabelMaxWidth } = options;
   const zoom = transform.k;
   layoutCache.clear();
 
@@ -160,8 +161,36 @@ export const drawCanvasText = (ctx, items, nodeMap, options) => {
     if (isEmpty && selectedId !== item.id) return;
 
     const pos = resolveTextPosition(item, nodeMap);
-    const { css, size } = font(item, fontScale);
     const lines = isEmpty ? [] : item.content.split('\n');
+    let { css, size } = font(item, fontScale);
+
+    // Keep default centered node labels comfortably inside their node shape
+    const anchoredNode = item.anchor?.nodeId ? nodeMap.get(item.anchor.nodeId) : null;
+    if (
+      !isEmpty &&
+      item.kind === NODE_LABEL &&
+      anchoredNode &&
+      item.autoPosition &&
+      (item.offset?.x || 0) === 0 &&
+      (item.offset?.y || 0) === 0 &&
+      typeof getLabelMaxWidth === 'function'
+    ) {
+      const maxWidth = getLabelMaxWidth(anchoredNode);
+      if (maxWidth > 0) {
+        ctx.save();
+        ctx.font = font(item, 1).css;
+        let baseWidest = 0;
+        lines.forEach((line) => {
+          baseWidest = Math.max(baseWidest, ctx.measureText(line || ' ').width);
+        });
+        ctx.restore();
+        if (baseWidest > maxWidth) {
+          const fittedBase = Math.max(4.5, item.fontSize * (maxWidth / baseWidest));
+          ({ css, size } = font(item, fontScale, fittedBase));
+        }
+      }
+    }
+
     const lineHeight = size * 1.28;
 
     ctx.save();

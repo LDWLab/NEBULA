@@ -390,14 +390,14 @@ const SettingsPanel = ({
   const [initialBrushColor, setInitialBrushColor] = useState(brushColor);
 
   /* Panel resize */
-  const [panelWidth, setPanelWidth] = useState(300);
+  const [panelWidth, setPanelWidth] = useState(360);
   const isResizingRef = useRef(false);
   const [isResizing, setIsResizing] = useState(false);
 
   const resize = useCallback((e) => {
     if (!isResizingRef.current) return;
     const w = window.innerWidth - e.clientX;
-    if (w > 220 && w < 640) setPanelWidth(w);
+    if (w > 280 && w < 640) setPanelWidth(w);
   }, []);
   const stopResizing = useCallback(() => {
     isResizingRef.current = false;

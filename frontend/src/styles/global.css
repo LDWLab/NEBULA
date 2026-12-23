@@ -86,6 +86,7 @@
   }
 
   html {
+    font-size: calc(16px * var(--nebula-ui-scale, 1.25));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth; /* Optional: for smooth scrolling on anchor links */
@@ -368,3 +369,9 @@
   .docs-figure img { cursor: zoom-in; max-width: 100%; height: auto; margin: 0 auto; display: block; }
   .docs-figure .docs-caption { margin-top: 0.5em; text-align: center; font-size: 0.85em; color: rgb(var(--text-secondary)); }
 }
+
+/* Scale Tailwind arbitrary px text classes proportionally with the global UI scale */
+.text-\[9px\] { font-size: calc(9px * var(--nebula-ui-scale, 1.25)); }
+.text-\[10px\] { font-size: calc(10px * var(--nebula-ui-scale, 1.25)); }
+.text-\[11px\] { font-size: calc(11px * var(--nebula-ui-scale, 1.25)); }
+.text-\[12px\] { font-size: calc(12px * var(--nebula-ui-scale, 1.25)); }

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Search, Pin, AlertTriangle, GitFork, GitMerge, X, Route, Split, Telescope, Loader2, Layers } from 'lucide-react';
 import { PIN_COLORS } from './palette';
 import { shareOf } from './model';
+import { useTextScale } from '../../lib/textScale';
 
 const displayName = (id, names, labelMode) =>
   (labelMode !== 'id' && names?.[id]) ? names[id] : id;
@@ -104,7 +105,7 @@ const Summary = ({ targets, multi, model, names, labelMode, statsByKey, onSelect
 const CARD_H = 78;
 
 const PathCard = ({
-  path, multi, isSelected, pinIdx, broken, names, labelMode, onSelect, onHover, onPin,
+  path, multi, isSelected, pinIdx, broken, names, labelMode, onSelect, onHover, onPin, cardHeight = CARD_H,
 }) => {
   const pre = path.precursors.map((p) => displayName(p, names, labelMode));
   return (
@@ -112,7 +113,7 @@ const PathCard = ({
       onClick={onSelect}
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
-      style={{ height: CARD_H }}
+      style={{ height: cardHeight }}
       className={`group relative px-4 py-2.5 border-b border-brd/15 cursor-pointer transition-colors overflow-hidden ${
         isSelected ? 'bg-brand/10' : 'hover:bg-surface-overlay/60'
       }`}
@@ -198,6 +199,8 @@ const PathList = ({
   nodeFilter, onClearNodeFilter, deletedReactionNames, searching, onSearchDeeper, deeperLimit, allPaths = [],
 }) => {
   // Windowed list — targets can have thousands of pathways.
+  const { uiScale } = useTextScale();
+  const cardHeight = Math.round(CARD_H * uiScale);
   const listRef = useRef(null);
   const [scroll, setScroll] = useState({ top: 0, h: 600 });
   useEffect(() => {
@@ -212,12 +215,12 @@ const PathList = ({
     if (!el || !selectedPathKey) return;
     const idx = paths.findIndex((p) => p.key === selectedPathKey);
     if (idx < 0) return;
-    const top = idx * CARD_H;
+    const top = idx * cardHeight;
     if (top < el.scrollTop) el.scrollTop = top;
-    else if (top + CARD_H > el.scrollTop + el.clientHeight) el.scrollTop = top + CARD_H - el.clientHeight;
-  }, [selectedPathKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const first = Math.max(0, Math.floor(scroll.top / CARD_H) - 6);
-  const last = Math.min(paths.length, Math.ceil((scroll.top + scroll.h) / CARD_H) + 6);
+    else if (top + cardHeight > el.scrollTop + el.clientHeight) el.scrollTop = top + cardHeight - el.clientHeight;
+  }, [selectedPathKey, cardHeight]); // eslint-disable-line react-hooks/exhaustive-deps
+  const first = Math.max(0, Math.floor(scroll.top / cardHeight) - 6);
+  const last = Math.min(paths.length, Math.ceil((scroll.top + scroll.h) / cardHeight) + 6);
 
   const nodeList = [...model.compounds.values()]
     .filter((c) => model.visible.has(c.id) && (multi ? c.shared : c.isChoice))
@@ -294,8 +297,8 @@ const PathList = ({
             {paths.length === 0 && (
               <p className="px-4 py-6 text-xs text-content-muted text-center">No paths match.</p>
             )}
-            <div style={{ height: paths.length * CARD_H, position: 'relative' }}>
-            <div style={{ position: 'absolute', top: first * CARD_H, left: 0, right: 0 }}>
+            <div style={{ height: paths.length * cardHeight, position: 'relative' }}>
+            <div style={{ position: 'absolute', top: first * cardHeight, left: 0, right: 0 }}>
             {paths.slice(first, last).map((p) => {
               const isSelected = selectedPathKey === p.key;
               return (
@@ -308,6 +311,7 @@ const PathList = ({
                   broken={deletedReactionNames?.size > 0 && p.reactions.some((r) => deletedReactionNames.has(r.reaction))}
                   names={names}
                   labelMode={labelMode}
+                  cardHeight={cardHeight}
                   onSelect={() => onSelectPath(p.key)}
                   onHover={(on) => onHoverPath(on ? p.key : null)}
                   onPin={() => onTogglePin(p.key)}

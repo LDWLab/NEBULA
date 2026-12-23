@@ -246,14 +246,14 @@ const SettingsPanel = ({
   const [searchStatus, setSearchStatus] = useState(null); // null | 'found' | 'not-found'
 
   // ── Resizing logic ──
-  const [panelWidth, setPanelWidth] = useState(260);
+  const [panelWidth, setPanelWidth] = useState(320);
   const isResizingRef = useRef(false);
   const [isResizing, setIsResizing] = useState(false);
 
   const resize = useCallback((e) => {
     if (!isResizingRef.current) return;
     const newWidth = window.innerWidth - e.clientX;
-    if (newWidth > 200 && newWidth < 600) setPanelWidth(newWidth);
+    if (newWidth > 260 && newWidth < 600) setPanelWidth(newWidth);
   }, []);
 
   const stopResizing = useCallback(() => {

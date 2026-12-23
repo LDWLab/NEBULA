@@ -4,7 +4,7 @@ import {
   Plus, X, Eye, Rocket, ChevronUp, EyeClosed, Atom,
 } from 'lucide-react';
 import Logo from '../Logo';
-import ThemeSelector from '../ThemeProvider/ThemeSelector';
+import SettingsMenu from './SettingsMenu';
 import AutocompleteInput from '../SearchPanel/AutocompleteInput';
 import EmbeddedColorPicker from '../NetworkViewer2D/utils/EmbeddedColorPicker';
 import compoundDataJson from '../SearchPanel/compound_map.json';
@@ -38,6 +38,7 @@ const FloatingDock = ({
   onClearResults,
   forceExpanded,
   onForceCollapse,
+  openDockRequest,
 }) => {
   const [expanded, setExpanded] = useState(false);
   const [editingColorIndex, setEditingColorIndex] = useState(null);
@@ -53,6 +54,21 @@ const FloatingDock = ({
     if (reactionDataJson) setReactionData(reactionDataJson);
     if (ecDataJson) setEcData(ecDataJson);
   }, []);
+
+  useEffect(() => {
+    if (!openDockRequest?.nonce) return;
+    setExpanded(true);
+    const targetIdx = typeof openDockRequest.focusTargetIndex === 'number'
+      ? openDockRequest.focusTargetIndex
+      : 0;
+    const timer = setTimeout(() => {
+      const inputEl = document.getElementById(`dock-tgt-${targetIdx}-input`);
+      if (inputEl && typeof inputEl.focus === 'function') {
+        inputEl.focus();
+      }
+    }, 30);
+    return () => clearTimeout(timer);
+  }, [openDockRequest]);
 
   // Only close on outside click — NOT on mouse leave
   useEffect(() => {
@@ -215,12 +231,12 @@ const FloatingDock = ({
         className="flex items-center h-12 px-3"
       >
         {/* Centered content group */}
-        <div className="flex items-center gap-3 w-full">
+        <div className="flex items-center gap-2.5 w-full">
 
           {/* Logo + brand name */}
           <button
             onClick={hasResults && onClearResults ? onClearResults : undefined}
-            className={`flex items-center gap-2.5 flex-shrink-0 rounded-xl px-2.5 py-1.5 transition-colors ${hasResults && onClearResults ? 'hover:bg-surface-inset/60 cursor-pointer' : 'cursor-default'}`}
+            className={`flex items-center gap-2 flex-shrink-0 rounded-xl px-2 py-1 transition-colors ${hasResults && onClearResults ? 'hover:bg-surface-inset/60 cursor-pointer' : 'cursor-default'}`}
             title={hasResults ? 'Clear results — return home' : 'NEBULA'}
           >
             <Logo className="w-7 h-7" />
@@ -233,7 +249,7 @@ const FloatingDock = ({
           {/* Search trigger — styled like an input */}
           <button
             onClick={() => setExpanded(prev => !prev)}
-            className="flex items-center gap-2.5 flex-1 min-w-0 px-3.5 py-2 rounded-xl border border-brd/60 bg-surface-inset/60 hover:border-brand/50 hover:bg-surface-inset transition-colors text-left"
+            className="flex items-center gap-2 flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-brd/60 bg-surface-inset/60 hover:border-brand/50 hover:bg-surface-inset transition-colors text-left"
           >
             {isLoading ? (
               <Loader2 className="w-4 h-4 flex-shrink-0 text-brand animate-spin" />
@@ -250,38 +266,38 @@ const FloatingDock = ({
           <div className="w-px h-6 bg-brd/50 flex-shrink-0" />
 
           {/* Actions */}
-          <div className="flex items-center gap-1 flex-shrink-0">
+          <div className="flex items-center gap-0.5 flex-shrink-0">
             {resultCount > 0 && (
               <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-ok/10">
                 <div className="w-1.5 h-1.5 rounded-full bg-ok animate-pulse" />
-                <span className="text-xs font-bold text-ok">{resultCount}</span>
+                <span className="text-xs font-bold text-ok tabular-nums">{resultCount}</span>
               </div>
             )}
 
             {hasResults && (
               <button onClick={toggleCombinedMode} className={`p-2 rounded-xl transition-colors ${combinedMode ? 'bg-brand/10 text-brand' : 'text-content-muted hover:text-content hover:bg-surface-inset/60'}`} title={combinedMode ? 'Separate view' : 'Combined view'}>
-                <Layers className="w-4.5 h-4.5" />
+                <Layers className="w-4 h-4" />
               </button>
             )}
 
             {hasResults && (
               <button onClick={toggleHideCofactors} className={`p-2 rounded-xl transition-colors ${hideCofactors ? 'text-content-muted hover:text-content-secondary' : 'text-content-secondary hover:text-content hover:bg-surface-inset/60'}`} title={hideCofactors ? 'Show cofactors' : 'Hide cofactors'}>
-                {hideCofactors ? <EyeClosed className="w-4.5 h-4.5" /> : <Eye className="w-4.5 h-4.5" />}
+                {hideCofactors ? <EyeClosed className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             )}
 
             <label data-tour="dock-actions" className={`p-2 rounded-xl text-content-muted hover:text-content hover:bg-surface-inset/60 transition-colors cursor-pointer ${isLoading ? 'opacity-50 pointer-events-none' : ''}`} title="Import session">
-              <Upload className="w-4.5 h-4.5" />
+              <Upload className="w-4 h-4" />
               <input type="file" accept=".json" onChange={onImportSession} className="hidden" disabled={isLoading} />
             </label>
 
             {canExport && (
               <button onClick={onExportSession} disabled={isLoading} className="p-2 rounded-xl text-content-muted hover:text-content hover:bg-surface-inset/60 transition-colors disabled:opacity-50" title="Export session">
-                <Download className="w-4.5 h-4.5" />
+                <Download className="w-4 h-4" />
               </button>
             )}
 
-            <ThemeSelector />
+            <SettingsMenu />
           </div>
         </div>
       </div>
@@ -339,7 +355,7 @@ const FloatingDock = ({
                     updatePair(index, { ...cleared, mode: newMode });
                   }}
                   disabled={isLoading}
-                  className="flex-shrink-0 text-[11px] font-medium rounded-md border border-brd/70 bg-input-bg/80 text-content px-1 py-1 focus:ring-1 focus:ring-brand/30 outline-none"
+                  className="flex-shrink-0 text-[11px] font-medium rounded-md border border-brd/70 bg-input-bg/80 text-content px-1.5 py-1 focus:ring-1 focus:ring-brand/30 outline-none"
                 >
                   {SEARCH_MODES.map(m => (
                     <option key={m.value} value={m.value}>{m.label}</option>
@@ -473,10 +489,10 @@ const FloatingDock = ({
                   </div>
                 )}
 
-                {/* Fixed-width trailing zone — always same width for alignment */}
-                <div className="flex items-center gap-0.5 flex-shrink-0 w-[72px] justify-end">
+                {/* Fixed-width trailing zone — scales with rem for consistent alignment */}
+                <div className="flex items-center gap-0.5 flex-shrink-0 w-20 justify-end">
                   {typeof pair.resultCount === 'number' && pair.resultCount > 0 && (
-                    <span className="text-[10px] font-bold text-ok bg-ok-subtle/80 px-1.5 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold text-ok bg-ok-subtle/80 px-1.5 py-0.5 rounded-full tabular-nums">
                       {pair.resultCount}
                     </span>
                   )}
@@ -497,7 +513,7 @@ const FloatingDock = ({
                       <X className="w-3.5 h-3.5" />
                     </button>
                   ) : (
-                    <div className="w-[22px]" />
+                    <div className="w-5" />
                   )}
                 </div>
               </div>
