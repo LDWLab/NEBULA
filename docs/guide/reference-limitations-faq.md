@@ -10,7 +10,7 @@ These are inherent to how NEBULA works [[9]](references#ref-9).
 |---|---|
 | **Mechanistic, not thermodynamic or kinetic.** | A Path says a route is *chemically complete* given the reactions in the database. It does not say the route is energetically favourable, fast, or used by any organism. Reactions are treated as reversible and all enzymes as available during the expansion. |
 | **Coverage follows KEGG.** | Gaps in KEGG's reaction annotation, and uneven residue-level curation in UniProt, carry through to NEBULA. |
-| **AlphaFold models are predictions.** | They are uniform and complete, but they lack the ligand and conformational information found in experimental structures. |
+| **Experimental PDB coverage & AlphaFold fallback.** | Experimental PDB structures (`<= 5.0` Å) are shown whenever available, but cover only a subset of enzymes and reflect specific constructs or assemblies. When no qualifying PDB structure exists, NEBULA falls back to AlphaFold DB models with per-residue and per-domain **pLDDT** confidence metrics; these models provide uniform coverage but lack bound ligands and conformational ensembles. |
 | **Generation is a property of the seed set.** | Change the seed set and generations change. Generation means "distance from the seeds in the expansion", not time. |
 | **The metabolic layer is a fixed copy.** | Results are reproducible, but they will not reflect KEGG updates until NEBULA is updated. |
 | **Path lists can be capped.** | Some targets have more Paths than can be listed. See [AND-OR logic and Paths](concept-and-or-paths#when-the-list-is-capped). |
@@ -55,13 +55,13 @@ A reaction that is valid on a route to the target but is not part of any *listed
 It may not be reachable from the seed set (and your Source) with the reactions in the data. A yellow card in Path Finder explains which case applies.
 
 ### Why do expanded rows or the protein viewer fail to load?
-They fetch data from KEGG, UniProt or AlphaFold. Check your internet connection and try again later.
+They fetch data live from KEGG, UniProt, PDB (RCSB/PDBe) or AlphaFold DB. Check your internet connection and try again later.
 
 ### Can I use NEBULA offline?
-The metabolic viewers use only data on the NEBULA server, but the server itself fetches KEGG definitions, and your browser loads fonts and the 3D library from the internet. Protein views need UniProt and AlphaFold.
+The metabolic viewers use only data on the NEBULA server, but the server itself fetches KEGG definitions, and your browser loads fonts and the 3D library from the internet. Protein views need UniProt, PDB (RCSB/PDBe) and AlphaFold DB.
 
-### My text is too small, or too large.
-Use the **Aa − +** control in the Help menu. See [Themes and accessibility](feature-themes-accessibility).
+### My text or interface is too small, or too large.
+Use the **Display zoom** (**Aa − +**) control inside the top-bar **Settings** (gear) menu or the Help menu. See [Themes and accessibility](feature-themes-accessibility).
 
 ### Can I get the data as a file?
 Yes: session export (JSON) and SVG/PNG figures. See [Export and import](feature-export-import). The server also offers a CSV download endpoint ([API](reference-api)).
@@ -73,4 +73,4 @@ See [How to cite](references#how-to-cite).
 
 ## Reporting a problem
 
-Open an issue at https://github.com/Biswajit-Banerjee/NEBULA. Please include the query you ran, the viewer you were in, and, if possible, a session file.
+Open an issue at https://github.com/LDWLab/NEBULA. Please include the query you ran, the viewer you were in, and, if possible, a session file.

@@ -22,7 +22,7 @@ NEBULA uses the *network expansion* method of Goldford and colleagues [[9]](refe
 
 > **Note:** For most cofactors, a synthesis route is part of the network. Once a cofactor has been made, a single renaming "reaction" assigns it to its conserved cofactor role.
 
-In the current dataset, 67 compounds are generation 0 and generations extend to about 100. L-Glutamate (`C00025`) is generation 9.
+In the current dataset, 67 compounds are generation 0 and generations span 0 to 100 across 4,315 reachable compounds. L-Glutamate (`C00025`) is generation 9.
 
 ---
 

@@ -84,7 +84,7 @@ Every finished path is then **reduced to an inclusion-minimal reaction set**. An
 removal candidate is checked by forward simulation. paths are deduplicated and
 sorted by length. The search is deterministic.
 
-Enumeration stops at `max_paths` (default 2 000, up to 20 000 via "Search
+Enumeration stops at `max_paths` (default 6 000, up to 20 000 via "Search
 deeper") or at the time budget. When it stops early, `stats.truncated = true`,
 and the route graph still includes **every** admissible parallel reaction (those
 outside the listed paths have `pathCount = 0`).
@@ -100,7 +100,7 @@ removing any one reaction breaks it. This held for C00258, C00037, C00025, C0006
 
 ## 3. API
 
-`GET /api/backtrace/tree?target=C00064&source=C00025&mode=parallel&max_paths=2000`
+`GET /api/backtrace/tree?target=C00064&source=C00025&mode=parallel&max_paths=6000`
 
 ```json
 {

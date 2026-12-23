@@ -2,7 +2,7 @@
 
 **NEBULA** stands for **N**etwork of **E**nzymatic **B**iochemical **U**nits, **L**inks, and **A**ssociations. It is a web server for exploring metabolism and the enzymes that run it, in one place and with one consistent picture.
 
-Pick a compound, a reaction or an enzyme. NEBULA shows you every reaction involved, the routes that make a compound from simple starting materials, and, for each reaction, the enzymes, protein domains and 3D structures behind it [[1]](references#ref-1)[[2]](references#ref-2)[[4]](references#ref-4)[[5]](references#ref-5).
+Pick a compound, a reaction or an enzyme. NEBULA shows you every reaction involved, the routes that make a compound from simple starting materials, and, for each reaction, the enzymes, protein domains and 3D structures behind it [[1]](references#ref-1)[[2]](references#ref-2)[[3]](references#ref-3)[[4]](references#ref-4)[[5]](references#ref-5).
 
 > **Preprint note:** NEBULA is described in a preprint that has not yet been peer reviewed. See [How to cite](references#how-to-cite).
 
@@ -17,7 +17,7 @@ NEBULA joins the two:
 - **Every reaction is kept whole.** All substrates and all products stay together, with their stoichiometry, as one hyperedge ([Hypergraphs and stoichiometry](concept-hypergraph)).
 - **Every compound has a generation.** Starting from a fixed set of seed compounds, the network is expanded step by step, and each compound is labelled with the step at which it first becomes reachable ([Generations](concept-generations)) [[9]](references#ref-9).
 - **Every Path is complete.** A route to your target is only drawn if every reaction in it can actually run ([AND-OR logic and Paths](concept-and-or-paths)).
-- **Every reaction leads to an enzyme.** From an EC number you can go to proteins, ECOD domains, active and binding sites, and the AlphaFold structure ([Protein Domain Viewer](view-protein-domains)).
+- **Every reaction leads to an enzyme.** From an EC number you can go to proteins, ECOD domains, active and binding sites, and 3D structures (experimental PDB complexes when available at `<= 5.0` Å, with AlphaFold DB models and pLDDT confidence scores as fallback) ([Protein Domain Viewer](view-protein-domains)).
 
 ### How NEBULA relates to other tools
 
@@ -43,10 +43,10 @@ A fifth tool, the **Protein Domain Viewer**, opens from any EC number: see [Prot
 
 ## The screen at a glance
 
-- **Top bar (search dock):** where you search, add queries, hide cofactors, import or export a session, and change theme.
+- **Top bar (search dock):** where you search, add queries, hide cofactors, import or export a session, and open **Settings** (Display zoom and themes).
 - **Canvas:** the viewer you are in.
 - **View switcher (bottom centre):** switch viewer, or split the screen in two.
-- **Help button (bottom right):** documentation, Quick Help for the current viewer, the guided tour, and the **Text size** control.
+- **Help button (bottom right):** documentation, Quick Help for the current viewer, the guided tour, and the **Display zoom** control.
 - **Key button (inside each viewer):** a pop-up that explains every symbol the viewer draws.
 
 ![The NEBULA start screen](images/ui-landing.png "The start screen. Numbered items are explained in the list below.")

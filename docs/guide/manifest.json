@@ -38,7 +38,7 @@
         { "slug": "feature-linked-selection", "title": "Linked selection", "description": "Path Finder selections filter the other viewers" },
         { "slug": "feature-sessions", "title": "Sessions", "description": "Export and import your searches and results" },
         { "slug": "feature-export-import", "title": "Export and import", "description": "SVG, PNG and layout import for figures" },
-        { "slug": "feature-themes-accessibility", "title": "Themes and accessibility", "description": "Themes, text size and keyboard shortcuts" }
+        { "slug": "feature-themes-accessibility", "title": "Themes and accessibility", "description": "Themes, display zoom and keyboard shortcuts" }
       ]
     },
     {

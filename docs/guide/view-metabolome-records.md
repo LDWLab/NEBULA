@@ -95,7 +95,7 @@ The **gear** lists the seven columns (Reaction, Source, Coenzyme, Equation, Tran
 
 ## From a reaction to a protein
 
-Click an **EC button**. The [Protein Domain Viewer](view-protein-domains) opens for that enzyme class, listing proteins for that EC across organisms, their ECOD domains, annotated active and binding sites, and the AlphaFold structure [[2]](references#ref-2)[[4]](references#ref-4)[[5]](references#ref-5).
+Click an **EC button**. The [Protein Domain Viewer](view-protein-domains) opens for that enzyme class, listing proteins for that EC across organisms, their ECOD domains, annotated active and binding sites, and the 3D structure (experimental PDB complexes at `<= 5.0` Å when available, or AlphaFold DB predictions with pLDDT confidence as fallback) [[2]](references#ref-2)[[3]](references#ref-3)[[4]](references#ref-4)[[5]](references#ref-5).
 
 ---
 

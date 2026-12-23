@@ -13,7 +13,7 @@ NEBULA joins several databases. Some are bundled with the server as fixed tables
 | **Reactions** | **13,344** directed reaction rows (**8,432** forward, **4,912** reverse; **9,671** distinct reaction IDs and **10,780** reaction labels). Each keeps its full reactant and product sets, direction, `source`, `coenzyme`, EC list (**6,487** EC-annotated rows spanning **3,870** unique ECs), and the generation of reactants and products. Row sources: `KEGG` (**7,718**), `KEGG (Modified)` (**5,580**, `_v` variants with explicit cofactors), and `Manual` (**46** curated steps, e.g., iron-sulfur cluster synthesis). | KEGG [[1]](references#ref-1) |
 | **Compounds and generations** | **4,315** rows with a generation each (**67** seed entries at generation 0; max generation 100): **4,245** `C#####` compounds, **69** `Z#####` cofactor roles, and **1** special entry (`MeCobamineCofactor`, generation 58). Across the **8,558** hypergraph compound nodes, **4,315** (**50.42%**) are reachable and **7,567** (**56.71%**) reaction edges are fireable. | KEGG [[1]](references#ref-1); network expansion of Goldford *et al.* [[9]](references#ref-9) |
 | **Cofactor list** | **20** metal ions and iron-sulfur clusters treated as always available in searches. | NEBULA |
-| **KEGG global map** | The global metabolism map (`ko01100`): compound positions, background lines, region names, and precomputed fallback coordinates. | KEGG [[1]](references#ref-1) |
+| **KEGG global map** | The global metabolism map (`ko01100`): **1,687** SVG-aligned compound positions, **3,933** precomputed fallback coordinates, background lines, and pathway-region geometry. | KEGG [[1]](references#ref-1) |
 
 All reactions are treated as reversible in the expansion, and every reaction is stored in both directions. NEBULA computes **mechanistic reachability**, not thermodynamic or kinetic feasibility [[9]](references#ref-9)[[10]](references#ref-10).
 
@@ -25,7 +25,7 @@ All reactions are treated as reversible in the expansion, and every reaction is 
 |---|---|---|
 | **EC to proteins** | A tiered table of **22,004** `EC:organism` pairs linking **3,516 of 3,870 EC numbers (90.85%)** to **21,222** UniProt accessions across **2,422** organisms, prioritizing core trio organisms (`eco`, `hsa`, `mja`), **38** model organisms, reviewed Swiss-Prot records, and ECOD-annotated entries (with a live UniProtKB fallback for the remaining **354** orphan ECs). | UniProtKB (Swiss-Prot + TrEMBL), KEGG organism mappings, and ECOD cross-matching, bundled |
 | **Protein records and sites** | Protein name, organism, sequence length, residue-level **Active site** and **Binding site** features, and ligand names. | UniProt [[2]](references#ref-2), **fetched live** (cached in memory); ligands use ChEBI identifiers [[15]](references#ref-15) |
-| **Domains** | **733,875** ECOD domain assignments across **410,427** UniProt entries (plus **14,751** curated rows across **7,240** accessions in `domains.csv`), with residue ranges, numeric family IDs, and A/X/H/T/F hierarchy lookup (**11,885** F-groups and **2,248** T-groups; **99.77%** resolved). | ECOD [[5]](references#ref-5), bundled |
+| **Domains** | **733,875** ECOD domain assignments across **410,427** UniProt entries (plus **14,751** curated rows across **7,240** accessions in `domains.csv`), with residue ranges, numeric family IDs, and A/X/H/T/F hierarchy lookup (**11,885** F-groups and **2,248** T-groups; **99.77%** resolved). | ECOD **v295.2** [[5]](references#ref-5), bundled |
 | **3D structures (PDB & AlphaFold)** | Qualifying experimental PDB complexes (`<= 5.0` Å resolution, largest chain count prioritized) are loaded first when available; AlphaFold models (with per-residue and per-domain pLDDT scores) serve as automatic fallback and manual toggle. | PDB [[3]](references#ref-3) & AlphaFold Database [[4]](references#ref-4), **fetched live**, shown with Mol\* [[14]](references#ref-14) |
 
 Other databases the manuscript connects to include the Mechanism and Catalytic Site Atlas (M-CSA) [[6]](references#ref-6). Experimental PDB entries provide direct ligand and oligomeric assembly context where available (`<= 5.0` Å), while AlphaFold DB ensures structural coverage and confidence assessment (pLDDT) when no qualifying PDB structure exists.
@@ -38,7 +38,7 @@ Other databases the manuscript connects to include the Mechanism and Catalytic S
 |---|---|---|---|
 | **KEGG** (`simulations.csv`, `kegg_map_data.json`, `kegg_fallback_positions.json`, `rest.kegg.jp`) | Reactions snapshot Jan–May 2025; map fallback layout updated Jul–Sep 2026; live `rest.kegg.jp` / `genome.jp` | Bundled + live on demand | Core reaction table and `ko01100` layout are fixed on disk; reaction definitions and diagrams load live when expanding a row. |
 | **Network expansion** (`generations.csv`, `cofactors.csv`) | Snapshot Jan–Mar 2025 | Bundled | Precomputed `modified_generation` (0–100), 67 gen-0 seeds, and 20 always-available cofactors. |
-| **ECOD** (`ecod_domains.csv`, `domains.csv`, `ecod_hierarchy.json`) | `ecod_domains.csv` / `domains.csv` Jan–Feb 2025; `ecod_hierarchy.json` rebuilt from `ecod.latest.F40.domains.txt` (2026) | Bundled | 733,875 domain assignments and A/X/H/T/F hierarchy tables indexed in memory at startup. |
+| **ECOD** (`ecod_domains.csv`, `domains.csv`, `ecod_hierarchy.json`) | **ECOD v295.2** (pulled monthly from the latest ECOD release) | Bundled | 733,875 domain assignments and A/X/H/T/F hierarchy tables indexed in memory at startup. |
 | **UniProtKB** (`gene_mapper.json`, `rest.uniprot.org`) | `gene_mapper.json` rebuilt Feb–Sep 2026; live UniProtKB REST API v2 | Hybrid (bundled index + live REST) | 22,004 pre-ranked `EC:organism` keys; protein entries, features, ChEBI ligands, and PDB cross-references load live into a 6 h TTL cache. |
 | **Protein Data Bank** (`files.rcsb.org`, `www.ebi.ac.uk/pdbe`) | Live RCSB `.cif` / PDBe `.bcif` via UniProt xrefs | Live on demand | Filtered to `<= 5.0` Å resolution and ranked by largest `chain_count` first. |
 | **AlphaFold DB** (`alphafold.ebi.ac.uk`) | Live AlphaFold DB prediction API + `plddtDocUrl` | Live on demand in browser | Automatic fallback when no qualifying PDB exists, or manually toggled via **AFDB**; supplies per-residue and per-domain pLDDT. |
@@ -62,12 +62,13 @@ The metabolic searches, Path Finder, Reaction Network and Metabolic Map use only
 
 ## Long-term maintenance and update plan
 
-NEBULA separates **fixed, reproducible release snapshots** on the server from **live molecular annotations** fetched on demand:
+NEBULA separates **fixed, versioned bundled tables** on the server from **live molecular annotations** fetched on demand:
 
-1. **Scheduled semi-annual data rebuilds:** Every six months (and after major upstream ECOD or KEGG releases), the bundled indexes (`gene_mapper.json`, `ecod_hierarchy.json`, `kegg_fallback_positions.json`) are rebuilt with the repository's automated pipeline scripts (`scripts/build_gene_mapper.py`, `scripts/build_ecod_hierarchy.py`, `scripts/precompute_kegg_fallback_positions.py`).
-2. **Independent software vs. data versioning:** Application code follows semantic versioning (`MAJOR.MINOR.PATCH`), while bundled data snapshots are stamped by release date (`YYYY.MM`), allowing published analyses to cite both and reproduce exact outputs from tagged container releases.
-3. **Automated verification gates:** Each update runs backend unit/contract tests, frontend unit tests, documentation integrity/contrast checks, and end-to-end UI checks before release.
-4. **Upstream API resilience & reliability audits:** Live queries to UniProt, AlphaFold DB, PDBe/RCSB, and KEGG are guarded by bounded TTL caching, retry/backoff handling, and automatic PDB-to-AFDB fallback; `scripts/analyze_model_reliability.py --fetch-live` supports periodic batch audits of structural coverage and pLDDT confidence.
+1. **Monthly ECOD domain updates:** Because ECOD domain definitions are bundled locally, NEBULA pulls the latest ECOD release **monthly** (currently synchronized with **ECOD v295.2**) to incorporate new domains and classification updates using the repository's reproducible build scripts (`scripts/build_ecod_hierarchy.py`, `scripts/build_gene_mapper.py`).
+2. **Always-current live annotations:** Queries to UniProtKB (REST v2), the Protein Data Bank (RCSB/PDBe), AlphaFold DB, and KEGG reaction definitions/diagrams are fetched live on demand, so they automatically reflect the latest upstream releases without manual intervention.
+3. **Bundled table curation & reproducibility:** Core metabolic tables (`simulations.csv`, `generations.csv`, `cofactors.csv`, `kegg_map_data.json`, `kegg_fallback_positions.json`) are maintained as fixed versioned snapshots so analyses remain reproducible; discrepancies identified in the network expansion or bundled mappings are corrected in tagged releases.
+4. **Hosting, local deployment & 5-year support:** The official NEBULA server is hosted on-premises at the Georgia Institute of Technology and actively supported for **at least five years**, with full documentation and Docker Compose support for local deployment on Unix and Windows systems.
+5. **Automated verification & reliability audits:** Releases are checked with backend unit/contract tests, frontend unit tests, documentation integrity/contrast checks, and end-to-end UI checks; live queries are guarded by bounded TTL caching, retry/backoff handling, and automatic PDB-to-AFDB fallback (`scripts/analyze_model_reliability.py --fetch-live` supports periodic batch audits of structural coverage and pLDDT confidence).
 
 ---
 
@@ -82,4 +83,4 @@ NEBULA separates **fixed, reproducible release snapshots** on the server from **
 
 ## Software
 
-The server and the code are open source under the MIT licence: https://github.com/Biswajit-Banerjee/NEBULA. The public server is at https://apollo2.chemistry.gatech.edu/NEBULA/.
+The server and the code are open source under the MIT licence: https://github.com/LDWLab/NEBULA. The public server is hosted at the Georgia Institute of Technology at https://nebula.chemistry.gatech.edu/.

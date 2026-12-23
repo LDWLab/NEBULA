@@ -122,7 +122,7 @@ The background follows the NEBULA theme.
 
 ## Exporting
 
-- **Export as SVG** (download icon) saves a figure with the protein view, the sequence bar with domains and sites, and the domain information.
+- **Export as SVG** (download icon) saves a publication-ready landscape vector figure combining the sequence bar (domains, binding sites, active sites), grouped domain cards with ECOD hierarchy badges (and per-domain Avg pLDDT badges & legend in AFDB mode), and an embedded snapshot of the current 3D Mol\* structure.
 - **Open in UniProt** (link icon) opens the selected entry on the UniProt website.
 
 ---

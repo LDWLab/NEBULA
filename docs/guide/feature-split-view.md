@@ -42,4 +42,4 @@ Each pane keeps its **own** view controls (zoom, settings, timeline).
 ## Tips
 
 - Split view works best on wide screens (about 1440 px or more). On narrower screens, use one viewer at a time.
-- Text-size changes ([Aa − +](feature-themes-accessibility)) apply to help text, not to the viewers' canvases; use each viewer's own font controls for those.
+- **Display zoom** ([Aa − +](feature-themes-accessibility)) scales interface panels and help text; use each viewer's own font controls to adjust labels inside graph canvases.

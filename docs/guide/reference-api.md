@@ -1,6 +1,6 @@
 # API reference
 
-NEBULA's viewers are built on a small HTTP API. You can call it yourself, for example to script a batch of searches. All paths below are relative to the API base (`/api` on a local server, or `https://apollo2.chemistry.gatech.edu/NEBULA/api` on the public server).
+NEBULA's viewers are built on a small HTTP API. You can call it yourself, for example to script a batch of searches. All paths below are relative to the API base (`/api` on a local server or `https://nebula.chemistry.gatech.edu/api` on the public server; `/NEBULA/api` is also supported when hosted behind a `/NEBULA` subpath).
 
 > **Note:** This API exists to serve the web interface and may change between releases. For reproducible work, record the NEBULA release you used.
 
@@ -10,7 +10,7 @@ NEBULA's viewers are built on a small HTTP API. You can call it yourself, for ex
 
 | Endpoint | Parameters | Returns |
 |---|---|---|
-| `GET /backtrace/tree` | `target` (`C#####` or `Z#####`), `source` (optional, comma-separated), `mode` (`parallel` or `earliest`), `max_paths` (1 to 20000) | The Path Finder data: the route graph (`graph.compounds`, `graph.reactions`), the listed Paths (`solutions`) and groups (`clusters`), summary `stats`, and the flat reaction rows (`data`) used by the other viewers. |
+| `GET /backtrace/tree` | `target` (`C#####` or `Z#####`), `source` (optional, comma-separated), `mode` (`parallel` or `earliest`), `max_paths` (1 to 20000, default 6000) | The Path Finder data: the route graph (`graph.compounds`, `graph.reactions`), the listed Paths (`solutions`) and groups (`clusters`), summary `stats`, and the flat reaction rows (`data`) used by the other viewers. |
 | `GET /backtrace` | `target`, `source` | Flat backtrace rows only. |
 | `GET /reaction/backtrace` | `reaction` (`R#####`) | Rows for the reaction's products, traced back. |
 | `GET /ec/reactions` | `ec` (`N.N.N.N`) | Rows for every reaction with that EC. |
@@ -64,10 +64,11 @@ Abridged, with illustrative values:
 
 | Endpoint | Returns |
 |---|---|
-| `GET /ec/{ec_number}/accessions` | UniProt accessions (with organism codes) for the EC; instant, no external calls. |
-| `GET /ec/{ec_number}/uniprot` | UniProt records for the EC, filtered to *Active site* and *Binding site* features. |
-| `GET /ec/{ec_number}/domains` | The same, joined with ECOD domains and residue ranges. |
+| `GET /ec/{ec_number}/accessions` | Ranked UniProt accessions (with organism codes) for the EC: O(1) lookup from the bundled `EcProteinIndex`, with a cached live UniProtKB fallback for orphan ECs not in the local index. |
+| `GET /ec/{ec_number}/uniprot` | UniProt records for the EC, filtered to *Active site* and *Binding site* features (with ChEBI ligand names). |
+| `GET /ec/{ec_number}/domains` | The same, joined with ECOD domains, residue ranges, and A/X/H/T/F hierarchy names. |
 | `GET /accession/{accession}/domains` | The same for one accession (`organism_code` optional). |
+| `GET /accession/{accession}/pdb` | Qualifying experimental PDB complexes for the accession (`<= 5.0` Å resolution, deduplicated to the finest resolution per chain count, ranked by largest chain count first), with PDBe `.bcif` and RCSB `.cif` URLs. |
 
 ---
 
@@ -93,7 +94,7 @@ Abridged, with illustrative values:
 ## Example
 
 ```bash
-curl "https://apollo2.chemistry.gatech.edu/NEBULA/api/backtrace/tree?target=C00025&mode=parallel&max_paths=2000"
+curl "https://nebula.chemistry.gatech.edu/api/backtrace/tree?target=C00025&mode=parallel&max_paths=6000"
 ```
 
 See [AND-OR logic and Paths](concept-and-or-paths) for what the numbers mean.

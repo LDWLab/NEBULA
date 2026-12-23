@@ -58,10 +58,10 @@ The ECOD levels are **A** (architecture), **X** (possible homology), **H** (homo
 | Generations | Network expansion of Goldford *et al.* [[9]](references#ref-9) | Loaded at start-up. |
 | Cofactor list | NEBULA configuration | Loaded at start-up. |
 | Reaction definitions and drawings (expanded rows) | KEGG website | On demand, when you expand a row. Needs internet access. |
-| EC → proteins | NEBULA's EC-to-UniProt mapping | On demand. |
-| Protein records, active and binding sites | UniProt [[2]](references#ref-2) | On demand. |
-| Domains | ECOD [[5]](references#ref-5) | Read from NEBULA tables. |
-| 3D structure | AlphaFold Database [[4]](references#ref-4), shown with Mol\* [[14]](references#ref-14) | On demand. |
+| EC → proteins | NEBULA's tiered EC-to-UniProt index (90.85% of ECs) with live UniProtKB fallback | Bundled index + live fallback on demand. |
+| Protein records, active and binding sites, PDB xrefs | UniProt [[2]](references#ref-2) | On demand (live REST API v2, cached). |
+| Domains | ECOD **v295.2** [[5]](references#ref-5) | Read from NEBULA tables (updated monthly). |
+| 3D structure | Experimental PDB (`<= 5.0` Å, largest chain count first) [[3]](references#ref-3) with automatic AlphaFold Database fallback & pLDDT confidence [[4]](references#ref-4), shown with Mol\* [[14]](references#ref-14) | On demand in browser. |
 
 Because the metabolic layer is a fixed local copy, results are reproducible for a given NEBULA release.
 

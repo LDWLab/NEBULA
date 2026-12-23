@@ -1,26 +1,27 @@
 # Themes and accessibility
 
-NEBULA is meant to be comfortable to read for long sessions. You can change the colour theme and the size of help text at any time.
+NEBULA is meant to be comfortable to read for long sessions. You can change the colour theme and **Display zoom** at any time.
 
 ---
 
-## Text size
+## Display zoom
 
 Look for the **Aa − +** control:
 
+- in the **Settings** (gear) menu in the top bar;
 - in the **Help menu** (bottom-right button);
 - at the top of the **documentation**;
 - in every **tour card**, **Quick Help** card, **Key** pop-up and **viewer help** panel.
 
 | Button | Does |
 |---|---|
-| **−** | Smaller text (down to 80%). |
-| **+** | Larger text (up to 200%). |
+| **−** | Smaller interface & text scale (down to 80%). |
+| **+** | Larger interface & text scale (up to 200%). |
 | Percentage | Click to reset to 100%. |
 
-The setting applies to **all** of those places at once and is remembered in your browser. Tables, symbol glyphs and images in the documentation grow with the text.
+The setting applies across the application and is remembered in your browser. Panels, tables, symbol glyphs and images in the documentation scale together.
 
-> **Note:** The text-size control covers help and documentation. Viewer canvases have their own size controls (for example **Font scale** and **Node size** in the Reaction Network settings, **Node & font size** in the Metabolic Map).
+> **Note:** Graph canvases also have their own size controls (for example **Font scale** and **Node size** in the Reaction Network settings, **Node & font size** in the Metabolic Map).
 
 You can also use your browser's own zoom (<kbd>Ctrl</kbd> and <kbd>+</kbd>/<kbd>−</kbd>); the layout adapts.
 
@@ -28,7 +29,7 @@ You can also use your browser's own zoom (<kbd>Ctrl</kbd> and <kbd>+</kbd>/<kbd>
 
 ## Themes
 
-Click the **palette icon** (top bar, or the top of the documentation).
+Open the **Settings** (gear) menu in the top bar, or click the **palette icon** at the top of the documentation.
 
 | Theme | Style |
 |---|---|
@@ -47,7 +48,7 @@ A theme changes everything: viewers, node colours, tour cards, Key pop-ups and t
 
 ## Making things easier to read
 
-- **Increase the text size**, then use the **Key** button for symbols; glyphs scale with the text.
+- **Increase Display zoom**, then use the **Key** button for symbols; glyphs scale with the text.
 - **Switch theme** if a colour is hard to see; shapes and line styles (solid, dashed, dotted, hollow, filled) never depend on colour alone.
 - For figures, choose **Publication** style in Path Finder: a colour-blind-safe palette.
 - Every viewer can run in **fullscreen** (<kbd>F</kbd>).

@@ -47,7 +47,7 @@ The switcher only appears once you have results.
 - **Quick Help:** a short, step-by-step explanation of the viewer you are looking at, with the symbols drawn right in the card. (Only after a search.)
 - **Documentation:** this guide, opened on the page for the current viewer.
 - **Guided tour:** the full introduction to NEBULA.
-- **Text size:** the **−** and **+** buttons change the size of text in the documentation, the tour, Quick Help, Key pop-ups and help overlays. Click the percentage to reset to 100%. NEBULA remembers your choice.
+- **Display zoom:** the **−** and **+** buttons scale text and interface sizing across NEBULA (including the documentation, tour, Quick Help, Key pop-ups, and panels). Click the percentage to reset to 100%. NEBULA remembers your choice.
 
 ---
 
@@ -62,6 +62,6 @@ The switcher only appears once you have results.
 
 ---
 
-## Themes
+## Settings & themes
 
-The palette icon in the top bar (and in the documentation) switches between six themes. Every viewer, key, tour card and documentation page follows the theme. See [Themes and accessibility](feature-themes-accessibility).
+The **Settings** gear icon in the top bar opens **Display zoom** and the six colour themes (the palette icon at the top of the documentation also switches themes). Every viewer, key, tour card and documentation page follows the theme. See [Themes and accessibility](feature-themes-accessibility).

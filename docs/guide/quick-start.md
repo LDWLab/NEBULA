@@ -62,5 +62,5 @@ Use the download arrow in the top bar to export the whole session as a `.json` f
 
 - **Path Finder is empty:** it is only available for **Cmpd** searches.
 - **Metabolic Map shows dots but no arrows:** edges are hidden by default; set **Edges** to **Pruned** or **All**.
-- **Text too small?** Use the **Aa − +** control in the Help menu or at the top of this page. It applies to the docs, tour, Quick Help and Key pop-ups.
+- **Interface or text too small?** Use the **Display zoom** (**Aa − +**) control in the top-bar **Settings** (gear) menu, the Help menu, or at the top of this page.
 - More answers: [FAQ and limitations](reference-limitations-faq).

@@ -47,7 +47,7 @@ Typical workflow: export SVG, tidy the layout, import it back, and export again.
 
 ## Protein figure
 
-The download icon in the Protein Domain Viewer header creates an SVG with the protein view, the sequence bar (domains, binding sites, active sites) and the domain information.
+The download icon in the Protein Domain Viewer header creates a publication-ready SVG combining the sequence bar (domains, binding sites, active sites), grouped domain cards with ECOD hierarchy annotations (plus per-domain Avg pLDDT badges and confidence legend when viewing an AlphaFold model), and an embedded snapshot of the active 3D structure.
 
 ---
 
