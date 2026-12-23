@@ -81,7 +81,7 @@ Play animates the expansion from the seed outward. Use it to teach, or to see wh
 | Action | Result |
 |---|---|
 | **Hover** a node | Its connections are emphasised and the rest is dimmed. |
-| **Click** a node | Pins it (the highlight stays) and adds it to the **Selection** panel (bottom right), which lists the node's ID, name, generation, number of reactions and, for a reaction, its equation, transition, coenzyme, source and EC. Click again to unpin. |
+| **Click** a node | Pins it (the highlight stays) and adds it to the **Selection** panel (top right), which lists the node's ID, name, generation, number of reactions, external **KEGG** links, **Explore in NEBULA** quick-search buttons, and—for a reaction—its equation, transition, coenzyme, source and EC. Click again to unpin. |
 | **Shift + click** | Pin several nodes. |
 | **Ctrl / Cmd + drag** on empty space | Draw a selection box. |
 | **Drag** a node | Move it. Positions stick. |
@@ -89,6 +89,14 @@ Play animates the expansion from the seed outward. Use it to teach, or to see wh
 | **Ctrl / Cmd + click** a reaction rectangle | Collapse or expand everything beyond it. A collapsed reaction has a heavier border. |
 | **Right-click** a node | Context menu (below). |
 | **Text mode** (Settings > Text) | Click a node label, subtitle or text box to select it, edit its words in the panel, and drag it to reposition it. |
+
+### Selection panel: KEGG cross-links and Explore in NEBULA
+
+Clicking any compound, reaction, or EC node opens its card in the **Selection** panel with external **KEGG** entry links (`C#####`, `R#####`, `EC`) alongside **Explore in NEBULA** buttons that start a new in-app query directly from that node:
+
+- **Compound (`C#####` / `Z#####`):** **Search as Target** (runs a **Cmpd** search for pathways producing the compound), **Set as Source** (sets the compound as the source in your active **Cmpd** query, or focuses the search bar to pick a target), and **Find Reactions** (runs a **Cmpds** search listing all reactions involving that compound).
+- **Reaction (`R#####`):** **Trace Reaction** (runs an **Rxn** query for valid `R#####` entries) and **Search EC `<id>`** (runs an **EC** search for each valid EC number).
+- **Enzyme (EC):** **Search EC Reactions** (runs an **EC** query) and **Open Protein Viewer** (opens the [Protein Domain Viewer](view-protein-domains) for that EC).
 
 ### Right-click menu
 

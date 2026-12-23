@@ -9,7 +9,7 @@ Together with the metabolic viewers, it gives you a single path from "this compo
 ## Opening it
 
 - In [Metabolome Records](view-metabolome-records), click a blue **EC** button.
-- In [Reaction Network](view-reaction-network), **right-click an EC ellipse** and choose **Protein Viewer**.
+- In [Reaction Network](view-reaction-network), click an EC ellipse and choose **Open Protein Viewer** in the Selection panel (or **right-click an EC ellipse** and choose **Protein Viewer**).
 
 A large window opens, titled *Protein Domain Information*. Close it with the **×** or by pressing <kbd>Esc</kbd>.
 
@@ -22,8 +22,8 @@ A large window opens, titled *Protein Domain Information*. Close it with the **�
 1. **Header.** The EC number and basic facts about the selected protein (**Accession**, **Organism**, **Length**, **Features**, **Domains**).
 2. **Protein selector.** Choose among the proteins known for this EC number, listed by UniProt entry name, accession and organism code.
 3. **Sequence bar.** The whole chain from residue 1 to the end, with domains, binding sites and active sites drawn on it.
-4. **Domain cards.** One card per domain.
-5. **3D structure.** The AlphaFold model, coloured to match the bar and cards.
+4. **Domain cards.** One card per domain, showing residue ranges, site count, ECOD family ID, A/X/H/T/F hierarchy, and (when viewing an AlphaFold model) its per-domain **Avg pLDDT** badge.
+5. **3D structure.** The experimental **PDB** complex (when available at `<= 5.0` Å) or the **AlphaFold** model fallback, coloured to match the bar and cards—or by **pLDDT confidence** for AlphaFold models.
 6. **Buttons:** Key, **Export as SVG**, **Open in UniProt**.
 
 ---
@@ -36,7 +36,16 @@ The links between reaction, enzyme, protein and domain are **many-to-many** [[1]
 - one EC number can correspond to many genes in an organism, and to many organisms;
 - one gene can encode a multifunctional enzyme with more than one EC number.
 
-NEBULA follows these links: **EC number → UniProt accessions (per organism) → AlphaFold model → ECOD domains and residue ranges**. UniProt accessions are linked to AlphaFold Database models [[4]](references#ref-4), which gives a consistent structural reference even when many PDB entries exist for the same protein in different constructs and resolutions [[3]](references#ref-3).
+NEBULA follows these links: **EC number → ranked UniProt accessions (per organism) → UniProt features & PDB cross-references / AlphaFold model → ECOD domains and residue ranges**.
+
+1. **Tiered EC-to-protein index (`EcProteinIndex`):** For **3,516 of 3,870** EC numbers (**90.85%**), NEBULA looks up pre-ranked candidate UniProt accessions from its bundled mapping (`gene_mapper.json`, **22,004** `EC:organism` pairs across **21,222** accessions), prioritizing:
+   - the core trio across all three domains of life (`eco`, `hsa`, `mja`),
+   - **38** model organisms across Eukarya, Bacteria, and Archaea,
+   - reviewed Swiss-Prot records before AlphaFold-backed TrEMBL entries, and
+   - accessions with ECOD domain annotations first (capped at **12** per EC).
+2. **Live UniProtKB fallback:** For the remaining **354** orphan ECs (**9.15%**) not in the local index, NEBULA queries UniProtKB live in three tiers (`ec:{EC} AND reviewed:true` → `ec:{EC} AND database:alphafolddb` → broad `ec:{EC}`), caching entries in memory.
+3. **Sites and ligands:** From each UniProt record, NEBULA extracts **Active site** and **Binding site** features along with ChEBI ligand names [[15]](references#ref-15), and joins them to **ECOD** domain ranges (`733,875` assignments) and A/X/H/T/F hierarchy names (`ecod_hierarchy.json`, **99.77%** resolved at T/F level) [[5]](references#ref-5).
+4. **PDB first with AlphaFold fallback:** NEBULA queries UniProt's PDB cross-references [[3]](references#ref-3), keeps experimental structures with resolution **`<= 5.0` Å**, selects the representative with the **largest number of chains** first (finest resolution as tie-breaker), and falls back automatically to the **AlphaFold Database** model [[4]](references#ref-4) whenever no qualifying PDB structure exists.
 
 When you open the viewer, the list of proteins appears straight away. The first protein loads immediately and the others load in the background; a counter such as `3/12` shows progress.
 
@@ -68,6 +77,7 @@ Each card describes one ECOD domain:
 - **Residue ranges.** If the domain is made of disconnected pieces of the chain, a chip appears for each (`6–70`, `131–230` …) and a **segments** badge tells you how many. Click a chip to focus that piece in 3D.
 - **Sites tag** (for example *3 sites*): how many annotated binding or active sites fall inside the domain.
 - **Family tag** (yellow-orange): the ECOD family number.
+- **Per-domain Avg pLDDT badge** (shown whenever **AFDB** is active and confidence scores have loaded): displays the mean per-residue pLDDT across all unique residue positions in that domain (deduplicating residues across discontinuous multi-segment ranges) and is colour-coded by confidence band (dark blue `>= 90`, light blue `70–<90`, yellow `50–<70`, orange `< 50`).
 - **Hierarchy badges**, one per ECOD level.
 
 ### The ECOD hierarchy
@@ -86,7 +96,7 @@ Because ECOD divides a protein *chain* into *domains*, NEBULA can tell you **whi
 
 ## The 3D structure
 
-The structure is the **AlphaFold** prediction for the selected UniProt accession [[4]](references#ref-4), shown with **Mol\*** [[14]](references#ref-14) as a cartoon.
+By default, NEBULA loads the highest-priority **experimental PDB structure** (`<= 5.0` Å resolution, ranked by largest chain count first and finest resolution second) via PDBe `.bcif` or RCSB `.cif` [[3]](references#ref-3), and falls back automatically to the **AlphaFold** prediction [[4]](references#ref-4) when no qualifying PDB structure exists. Use the **PDB / AFDB** toggle beside **3D Structure** to switch manually between experimental and predicted structures for the current protein (your manual choice is preserved for that accession), and use the adjacent dropdown in **PDB** mode to inspect alternative assemblies (`PDB ID · chains · resolution Å`). Structures are rendered with **Mol\*** [[14]](references#ref-14) as a cartoon.
 
 - Each domain is coloured as in the sequence bar.
 - **Binding-site residues are red** and **active-site residues are amber**, drawn over the domain colour.
@@ -94,14 +104,17 @@ The structure is the **AlphaFold** prediction for the selected UniProt accession
 - Click a **domain card**, a **range chip** or a **block** in the bar and the camera focuses on those residues.
 - Use the mouse as in any Mol\* viewer: drag to rotate, scroll to zoom, right-drag to pan.
 
+When viewing an **AlphaFold** model (**AFDB**), confidence scores are fetched automatically so every domain card shows its **Avg pLDDT** badge. Switch **Color by → pLDDT confidence** beside the **AFDB / PDB** toggle to colour the 3D cartoon by per-residue confidence: the legend beside **3D Structure** shows dark blue for very high confidence (`>= 90`), light blue for confident (`70–<90`), yellow for low (`50–<70`), and orange for very low (`< 50`), together with the whole-protein **Avg pLDDT** chip. Select **Domains and sites** to restore domain and site colours. pLDDT measures local prediction confidence, not confidence in the relative positions of domains.
+
 The background follows the NEBULA theme.
 
 ### If the structure does not load
 
 | Message | Meaning |
 |---|---|
-| *Loading 3D structure… Fetching from AlphaFold DB* | Wait a moment. |
-| *No AlphaFold structure available for accession …* | AlphaFold has no prediction for this entry. |
+| *Checking available 3D structures…* | Waiting for the backend PDB lookup to resolve before rendering. |
+| *Loading 3D structure…* | Fetching coordinates from PDBe / RCSB or AlphaFold DB; wait a moment. |
+| *No PDB structure available* / *No AlphaFold structure available* | No qualifying entry exists in the selected source for this accession. |
 | *Failed to load structure* | A network problem, or the 3D library could not be loaded. Check your connection. |
 | *Data Error* | No protein data is available for this EC number. |
 
@@ -116,8 +129,8 @@ The background follows the NEBULA theme.
 
 ## Limits
 
-- AlphaFold models are uniform, but they lack the ligand and conformational information found in experimental structures [[4]](references#ref-4).
+- Experimental PDB entries cover only a subset of EC-mapped enzymes and may reflect specific constructs or bound ligands; AlphaFold models provide uniform coverage when no qualifying (`<= 5.0` Å) PDB entry exists, but lack bound ligands and conformational ensembles [[3]](references#ref-3)[[4]](references#ref-4).
 - Residue-level annotation in UniProt is uneven, so some proteins show few or no sites even though they have them in reality [[2]](references#ref-2).
-- The protein lists come from a fixed EC-to-protein mapping shipped with NEBULA; protein records and structures are fetched live from UniProt and AlphaFold.
+- The primary EC-to-protein lists come from a curated mapping shipped with NEBULA (covering 90.85% of simulation ECs), with live UniProtKB fallback for remaining orphan ECs; protein records, PDB cross-references, and structures are fetched live.
 
 See [FAQ and limitations](reference-limitations-faq).

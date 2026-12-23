@@ -133,8 +133,10 @@ It appears when something is selected.
 | You selected | The Inspector shows |
 |---|---|
 | **A Path** | Actions (Isolate, SVG, Pin, **Copy steps**), the seed and source compounds it uses, and the **steps in order**, each with its equation and EC numbers. Hover a step to find it on the graph; click to select it. |
-| **A compound** | How many listed Paths use it (a bar and a percentage), which targets need it, any *diverges* / *merges* note, **Made by** (the alternative reactions that produce it, with each one's share) and **Used by**. |
-| **A reaction** | The equation, EC numbers, its share of Paths and **Participants**: *Requires (all of)*, *Produces (on route)*, *Side products* and *Cofactors (assumed available)*. |
+| **A compound** | External **KEGG** links, **Explore in NEBULA** quick-search buttons (**Search as Target**, **Set as Source**, **Find Reactions**), how many listed Paths use it (a bar and a percentage), which targets need it, any *diverges* / *merges* note, **Made by** (the alternative reactions that produce it, with each one's share) and **Used by**. |
+| **A reaction** | External **KEGG** links, **Explore in NEBULA** quick-search buttons (**Trace Reaction** for valid `R#####` IDs and **Search EC `<id>`** for valid EC numbers), the equation, EC numbers, its share of Paths and **Participants**: *Requires (all of)*, *Produces (on route)*, *Side products* and *Cofactors (assumed available)*. |
+
+When you click a compound or reaction node, the **Explore in NEBULA** buttons let you pivot straight into a follow-up query without re-typing IDs: **Search as Target**, **Set as Source**, and **Find Reactions** on compounds, or **Trace Reaction** and **Search EC `<id>`** on reactions (non-compound searches automatically switch out of Path Finder to show the resulting reactions in the network or table view). Synthetic or incomplete identifiers (such as modified `RZ_*` IDs or partial ECs) are excluded automatically.
 
 ![Path Finder with a Path highlighted](images/pf-highlight-inspector.png "A Path selected: highlighted on the graph and explained step by step in the Inspector.")
 

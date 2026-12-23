@@ -113,7 +113,7 @@ This is a quick way to answer questions like *"which of these intermediates cont
 | Drag empty space | Pan. |
 | Scroll / pinch | Zoom. |
 | Drag a compound | Move it (Custom layout). |
-| Click / Shift+click | Pin one / several compounds and highlight their reactions. The **Selection** panel lists them. |
+| **Click / Shift+click** | Pin one / several compounds and highlight their reactions. The **Selection** panel lists them with external **KEGG** links, reaction details, and **Explore in NEBULA** buttons (**Search as Target**, **Set as Source**, and **Find Reactions**) to launch a follow-up query directly from any clicked compound. |
 | Ctrl + drag on empty space | Selection box. |
 | Middle-click | Lock or unlock a compound. |
 | Right-click a compound | Delete incoming edges, delete outgoing edges, or delete the node with bridge edges. |
@@ -129,6 +129,10 @@ This is a quick way to answer questions like *"which of these intermediates cont
 | <kbd>H</kbd> | Help |
 
 > **Note:** Deleting a node or edge here changes only this view; it is not the same as deleting a reaction in Metabolome Records.
+
+### Selection panel: KEGG cross-links and Explore in NEBULA
+
+Pinning a compound opens its card in the **Selection** panel with an external **KEGG** entry link (`C#####`), its reaction list (with KEGG reaction and EC links), and **Explore in NEBULA** quick-search buttons: **Search as Target** (runs a **Cmpd** search for pathways producing that compound), **Set as Source** (sets it as the source in your active **Cmpd** query, or opens the search bar to pick a target), and **Find Reactions** (runs a **Cmpds** query listing all reactions involving the compound).
 
 ---
 
