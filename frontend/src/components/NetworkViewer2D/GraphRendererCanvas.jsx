@@ -166,6 +166,7 @@ const GraphRendererCanvas = forwardRef(
       gridSize = 48,
       snapToGrid = false,
       nodeOpacity = 1.0,
+      onQuickSearch,
     },
     ref
   ) => {
@@ -703,7 +704,7 @@ const GraphRendererCanvas = forwardRef(
       if (genMapRef.current.length > 0) {
         ctx.save();
         const colLabelColor = `rgba(${themeTextMuted},0.95)`;
-        ctx.font = `bold ${11 / t.k}px "Inter", sans-serif`; // constant on-screen size
+        ctx.font = `bold ${13 / t.k}px "Inter", sans-serif`; // constant on-screen size
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
 
@@ -715,15 +716,15 @@ const GraphRendererCanvas = forwardRef(
           const bandX = idx * bandWidth;
           ctx.fillStyle = colLabelColor;
           const label = gen === 0 ? "Seed" : `Gen ${gen}`;
-          ctx.fillText(label, bandX, viewMinY + CULL_MARGIN + 72 / t.k); // clear of the floating top bar
+          ctx.fillText(label, bandX, viewMinY + CULL_MARGIN + 88 / t.k); // clear of the floating top bar
         });
         ctx.restore();
       }
 
       // Node size constants (used for edge clipping & node drawing) — scaled by nodeScale
-      const R_COMPOUND = 12 * nodeScale;
-      const EC_RX = 18 * nodeScale, EC_RY = 10 * nodeScale;
-      const RECT_W = 30 * nodeScale, RECT_H = 18 * nodeScale, RECT_R = 3;
+      const R_COMPOUND = 16 * nodeScale;
+      const EC_RX = 24 * nodeScale, EC_RY = 13 * nodeScale;
+      const RECT_W = 40 * nodeScale, RECT_H = 22 * nodeScale, RECT_R = 4;
 
       textItemsRef.current = reconcileNodeText(textItemsRef.current, nodes, _compoundNameMap, (node) => ({
         hasStructure: showStructures && node.type === 'compound' && structTexRef.current.has(node.id),
@@ -810,21 +811,21 @@ const GraphRendererCanvas = forwardRef(
             switch (n.type) {
               case "compound":
                 ctx.beginPath();
-                ctx.arc(n.x, n.y, 12 + pad, 0, Math.PI * 2);
+                ctx.arc(n.x, n.y, R_COMPOUND + pad, 0, Math.PI * 2);
                 ctx.stroke();
                 break;
               case "ec":
                 ctx.beginPath();
-                ctx.ellipse(n.x, n.y, 18 + pad, 10 + pad, 0, 0, Math.PI * 2);
+                ctx.ellipse(n.x, n.y, EC_RX + pad, EC_RY + pad, 0, 0, Math.PI * 2);
                 ctx.stroke();
                 break;
               default: {
-                const rx = n.x - 15 - pad;
-                const ry = n.y - 9 - pad;
-                const rw = 30 + pad * 2;
-                const rh = 18 + pad * 2;
+                const rx = n.x - RECT_W / 2 - pad;
+                const ry = n.y - RECT_H / 2 - pad;
+                const rw = RECT_W + pad * 2;
+                const rh = RECT_H + pad * 2;
                 ctx.beginPath();
-                ctx.roundRect(rx, ry, rw, rh, 5);
+                ctx.roundRect(rx, ry, rw, rh, RECT_R + 2);
                 ctx.stroke();
                 break;
               }
@@ -1151,6 +1152,15 @@ const GraphRendererCanvas = forwardRef(
         showLabels: showNodeLabels,
         showSubtitles: showNodeNames,
         theme: { primary: themeTextPrimary, muted: themeTextMuted, accent: themeBrandColor },
+        getLabelMaxWidth: (node) => {
+          if (node.type === 'compound') {
+            return Math.max(8, 2 * Math.sqrt(Math.max(1, R_COMPOUND * R_COMPOUND - 12)) - 5);
+          }
+          if (node.type === 'ec') {
+            return Math.max(12, 2 * EC_RX * Math.sqrt(Math.max(0.25, 1 - (3.5 / EC_RY) ** 2)) - 8);
+          }
+          return Math.max(12, RECT_W - 8);
+        },
       });
 
       /* ---------------------------------------------------------- */
@@ -1389,8 +1399,15 @@ const GraphRendererCanvas = forwardRef(
               return Math.abs(mx - n.x) <= hw && Math.abs(my - n.y) <= hh;
             }
             const ns = nodeScaleRef.current;
-            const radius = (n.type === 'compound' ? 18 : n.type === 'ec' ? 24 : 20) * ns;
-            return (mx - n.x) ** 2 + (my - n.y) ** 2 <= radius ** 2;
+            if (n.type === 'compound') {
+              const r = 16 * ns + 4;
+              return (mx - n.x) ** 2 + (my - n.y) ** 2 <= r * r;
+            }
+            if (n.type === 'ec') {
+              const rx = 24 * ns + 4, ry = 13 * ns + 4;
+              return ((mx - n.x) / rx) ** 2 + ((my - n.y) / ry) ** 2 <= 1;
+            }
+            return Math.abs(mx - n.x) <= 20 * ns + 4 && Math.abs(my - n.y) <= 11 * ns + 4;
           });
           const hitText = textModeRef.current && hitTestCanvasText(textItemsRef.current, textLayoutRef.current, mx, my, {
             showLabels: textVisibilityRef.current.labels,
@@ -1537,7 +1554,6 @@ const GraphRendererCanvas = forwardRef(
       const hitTest = (mx, my) => {
         const nodes = nodesRef.current;
         const ns = nodeScaleRef.current;
-        const hitR = 300 * ns * ns; // scale hit radius with node size
         for (let i = nodes.length - 1; i >= 0; i--) {
           const n = nodes[i];
           if (nodeDisplayRef.current && n.type === 'compound' && structTexRef.current.has(n.id)) {
@@ -1545,7 +1561,15 @@ const GraphRendererCanvas = forwardRef(
             const hh = STRUCT_WORLD_H / 2;
             const hw = hh * (tex._aspect || 1);
             if (Math.abs(mx - n.x) <= hw && Math.abs(my - n.y) <= hh) return n;
-          } else if ((mx - n.x) ** 2 + (my - n.y) ** 2 < hitR) return n;
+          } else if (n.type === 'compound') {
+            const r = 16 * ns + 4;
+            if ((mx - n.x) ** 2 + (my - n.y) ** 2 <= r * r) return n;
+          } else if (n.type === 'ec') {
+            const rx = 24 * ns + 4, ry = 13 * ns + 4;
+            if (((mx - n.x) / rx) ** 2 + ((my - n.y) / ry) ** 2 <= 1) return n;
+          } else {
+            if (Math.abs(mx - n.x) <= 20 * ns + 4 && Math.abs(my - n.y) <= 11 * ns + 4) return n;
+          }
         }
         return null;
       };
@@ -2031,13 +2055,12 @@ const GraphRendererCanvas = forwardRef(
         // Escape text for SVG (prevent broken markup from special chars)
         const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-        // Node size constants — match canvas sizes × 1.33 print-quality factor × user nodeScale
-        const SVG_PRINT = 4 / 3; // same as canvas-to-SVG ratio at nodeScale=1
-        const SV_RC  = 12 * nodeScale * SVG_PRINT;
-        const SV_ERX = 18 * nodeScale * SVG_PRINT;
-        const SV_ERY = 10 * nodeScale * SVG_PRINT;
-        const SV_RW  = 30 * nodeScale * SVG_PRINT;
-        const SV_RH  = 18 * nodeScale * SVG_PRINT;
+        // Node size constants — match canvas dimensions 1:1 × user nodeScale
+        const SV_RC  = 16 * nodeScale;
+        const SV_ERX = 24 * nodeScale;
+        const SV_ERY = 13 * nodeScale;
+        const SV_RW  = 40 * nodeScale;
+        const SV_RH  = 22 * nodeScale;
 
         // Surface-point helper (mirrors canvas surfacePoint)
         const svgSurface = (n, dx, dy) => {
@@ -2429,11 +2452,11 @@ const GraphRendererCanvas = forwardRef(
         const nodes = nodesRef.current;
         if (!nodes.length) return;
 
-        /* ── Node exclusion radii: 300% of rendered size ── */
+        /* ── Node exclusion radii: ~2.6× rendered size ── */
         const nodeRadius = (n) => {
-          if (n.type === 'compound') return 36;           // 12 * 3
-          if (n.type === 'ec')       return 54;           // 18 * 3
-          return 51;                                      // ~17 * 3
+          if (n.type === 'compound') return 42;
+          if (n.type === 'ec')       return 60;
+          return 56;
         };
 
         /* ── Tunables ── */
@@ -2956,6 +2979,8 @@ const GraphRendererCanvas = forwardRef(
           selectedNodes={selectedNodes}
           degreeMap={degreeMap}
           onDeselectNode={handleDeselectNode}
+          onQuickSearch={onQuickSearch}
+          onOpenProteinViewer={(ecId) => setProteinDialogEc(ecId)}
         />
         {ctxMenu && (
           <div

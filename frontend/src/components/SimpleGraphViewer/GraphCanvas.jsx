@@ -58,6 +58,7 @@ const GraphCanvas = forwardRef(
       showPathways = false,
       keggBgOpacity = 0.25,
       backboneMatchIds = null,
+      onQuickSearch,
     },
     ref
   ) => {
@@ -571,17 +572,49 @@ const GraphCanvas = forwardRef(
     }, [graph]);
 
     /* ── Draw function ── */
-    const draw = useCallback((nodes) => {
-      if (!canvasRef.current) return;
-      const ctx = canvasRef.current.getContext("2d");
+    const draw = useCallback((nodes, exportOpts = null) => {
+      const targetCanvas = exportOpts?.canvas || canvasRef.current;
+      if (!targetCanvas) return;
+      const ctx = targetCanvas.getContext("2d");
       if (!ctx) return;
 
-      const { width: w, height: h } = canvasRef.current;
+      const { width: w, height: h } = targetCanvas;
+
+      // Read theme colors from CSS custom properties for canvas rendering —
+      // cached by the active DOM `data-theme` attribute (set atomically by
+      // ThemeProvider alongside the CSS variables) so a child effect running
+      // before ThemeProvider's effect can never pin stale colors, and always
+      // read fresh during export.
+      const domTheme = document.documentElement.getAttribute('data-theme') || '';
+      const cacheThemeKey = `${themeName}|${domTheme}`;
+      if (exportOpts || !themeColorsRef.current || themeColorsRef.current.cacheThemeKey !== cacheThemeKey) {
+        const _cs = getComputedStyle(document.documentElement);
+        const _rv = (v) => { const r = _cs.getPropertyValue(v).trim(); return r ? r.replace(/ /g, ',') : null; };
+        themeColorsRef.current = {
+          dark,
+          themeName,
+          cacheThemeKey,
+          themeTextMuted: _rv('--text-muted') || (dark ? '148,163,184' : '100,116,139'),
+          themeTextSecondary: _rv('--text-secondary') || (dark ? '148,163,184' : '71,85,105'),
+          themeBorderPrimary: _rv('--border-primary') || (dark ? '140,160,190' : '160,170,185'),
+          themeBorderSecondary: _rv('--border-secondary') || (dark ? '148,163,184' : '100,116,139'),
+          themeSurfacePrimary: _rv('--surface-primary') || (dark ? '30,41,59' : '255,255,255'),
+          themeBrandPrimary: _rv('--brand-primary') || (dark ? '167,139,250' : '124,58,237'),
+          themeInfo: _rv('--info') || (dark ? '147,197,253' : '37,99,235'),
+        };
+      }
+      const {
+        themeTextMuted, themeTextSecondary, themeBorderPrimary, themeBorderSecondary,
+        themeSurfacePrimary, themeBrandPrimary, themeInfo,
+      } = themeColorsRef.current;
 
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       if (bgColor) {
         ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, w, h);
+      } else if (exportOpts?.fillBg) {
+        ctx.fillStyle = exportOpts.bgFill || `rgb(${themeSurfacePrimary})`;
         ctx.fillRect(0, 0, w, h);
       } else {
         ctx.clearRect(0, 0, w, h);
@@ -589,7 +622,7 @@ const GraphCanvas = forwardRef(
       ctx.restore();
 
       ctx.save();
-      const t = transformRef.current;
+      const t = exportOpts?.transform || transformRef.current;
       ctx.translate(t.x, t.y);
       ctx.scale(t.k, t.k);
 
@@ -639,42 +672,20 @@ const GraphCanvas = forwardRef(
         cache.pairIdx = pairIdx;
       }
 
-      // Read theme colors from CSS custom properties for canvas rendering —
-      // cached and only recomputed when `dark` changes (getComputedStyle forces a
-      // style recalc, which is expensive to pay on every single animation frame).
-      if (!themeColorsRef.current || themeColorsRef.current.themeName !== themeName) {
-        const _cs = getComputedStyle(document.documentElement);
-        const _rv = (v) => { const r = _cs.getPropertyValue(v).trim(); return r ? r.replace(/ /g, ',') : null; };
-        themeColorsRef.current = {
-          dark,
-          themeName,
-          themeTextMuted: _rv('--text-muted') || (dark ? '148,163,184' : '100,116,139'),
-          themeTextSecondary: _rv('--text-secondary') || (dark ? '148,163,184' : '71,85,105'),
-          themeBorderPrimary: _rv('--border-primary') || (dark ? '140,160,190' : '160,170,185'),
-          themeBorderSecondary: _rv('--border-secondary') || (dark ? '148,163,184' : '100,116,139'),
-          themeSurfacePrimary: _rv('--surface-primary') || (dark ? '30,41,59' : '255,255,255'),
-          themeBrandPrimary: _rv('--brand-primary') || (dark ? '167,139,250' : '124,58,237'),
-          themeInfo: _rv('--info') || (dark ? '147,197,253' : '37,99,235'),
-        };
-      }
-      const {
-        themeTextMuted, themeTextSecondary, themeBorderPrimary, themeBorderSecondary,
-        themeSurfacePrimary, themeBrandPrimary, themeInfo,
-      } = themeColorsRef.current;
-
-      // Viewport culling
+      // Viewport culling (disabled during full-map export so nothing is clipped)
       const CULL_MARGIN = 60;
       const viewMinX = (-t.x) / t.k - CULL_MARGIN;
       const viewMinY = (-t.y) / t.k - CULL_MARGIN;
       const viewMaxX = (-t.x + w) / t.k + CULL_MARGIN;
       const viewMaxY = (-t.y + h) / t.k + CULL_MARGIN;
-      const inView = (x, y) =>
-        x >= viewMinX && x <= viewMaxX && y >= viewMinY && y <= viewMaxY;
+      const inView = exportOpts
+        ? () => true
+        : (x, y) => x >= viewMinX && x <= viewMaxX && y >= viewMinY && y <= viewMaxY;
 
       /* ── Grid (skip when zoomed out too far — lines would be sub-pixel) ── */
       const gridSpacing = 10;
       const gridScreenPx = gridSpacing * t.k;
-      if (gridScreenPx >= 3) {
+      if (!exportOpts?.skipGrid && gridScreenPx >= 3) {
         const effectiveGridColor = gridColor
           ? gridColor + "18"
           : dark
@@ -707,7 +718,9 @@ const GraphCanvas = forwardRef(
          images are simply drawn one after the other at the same rect. */
       const wantLinesBg = showAllKegg || showKeggLines;
       const wantTextBg = showPathways;
-      if (keggLayout && ((wantLinesBg && keggBgLinesImageRef.current) || (wantTextBg && keggBgTextImageRef.current))) {
+      const linesBgImg = exportOpts && 'keggLinesImg' in exportOpts ? exportOpts.keggLinesImg : keggBgLinesImageRef.current;
+      const textBgImg = exportOpts && 'keggTextImg' in exportOpts ? exportOpts.keggTextImg : keggBgTextImageRef.current;
+      if (keggLayout && ((wantLinesBg && linesBgImg) || (wantTextBg && textBgImg))) {
         ctx.save();
         ctx.globalAlpha = keggBgOpacity;
         if (dark) {
@@ -721,11 +734,11 @@ const GraphCanvas = forwardRef(
         // scale+translate, computed once via ICP against ko01100.kgml positions
         // (see scripts/build_kegg_bg_native.py), so the source SVG's colors/paths/
         // labels remain 100% untouched.
-        if (wantLinesBg && keggBgLinesImageRef.current) {
-          ctx.drawImage(keggBgLinesImageRef.current, -4.41, 12.79, 4891.49, 3195.12);
+        if (wantLinesBg && linesBgImg) {
+          ctx.drawImage(linesBgImg, -4.41, 12.79, 4891.49, 3195.12);
         }
-        if (wantTextBg && keggBgTextImageRef.current) {
-          ctx.drawImage(keggBgTextImageRef.current, -4.41, 12.79, 4891.49, 3195.12);
+        if (wantTextBg && textBgImg) {
+          ctx.drawImage(textBgImg, -4.41, 12.79, 4891.49, 3195.12);
         }
         ctx.filter = 'none';
         ctx.restore();
@@ -777,7 +790,7 @@ const GraphCanvas = forwardRef(
       });
 
       const edgeCount = visibleEdges.length;
-      const hovId = hoveredNodeRef.current;
+      const hovId = exportOpts ? null : hoveredNodeRef.current;
       const pinned = pinnedNodesRef.current;
       const selectedIds = new Set(pinned);
       if (hovId != null && nodeMap.has(hovId)) selectedIds.add(hovId);
@@ -1341,7 +1354,7 @@ const GraphCanvas = forwardRef(
          that doesn't overlap an already-placed label; if all candidates
          collide (extremely tight cluster), we fall back to the default
          position anyway rather than hiding the label. */
-      if (t.k >= 0.3) {
+      if (t.k >= 0.3 || exportOpts?.forceLabels) {
         const fontSizeScale = 1 + (sizeScale - 1) * 0.5;
         const fontSize = Math.max(5, Math.min(8, 7 / t.k * t.k)) * fontSizeScale;
         ctx.font = `500 ${fontSize}px "Inter", sans-serif`;
@@ -1446,7 +1459,7 @@ const GraphCanvas = forwardRef(
       }
 
       // Ctrl+drag selection box (world coords)
-      if (selBoxRef.current) {
+      if (!exportOpts && selBoxRef.current) {
         const { x1, y1, x2, y2 } = selBoxRef.current;
         const selRx = Math.min(x1, x2), selRy = Math.min(y1, y2);
         const selRw = Math.abs(x2 - x1), selRh = Math.abs(y2 - y1);
@@ -1510,6 +1523,7 @@ const GraphCanvas = forwardRef(
       }
       keggBgLinesImageRef.current = null;
       const img = new Image();
+      img.crossOrigin = 'anonymous';
       img.onload = () => {
         keggBgLinesImageRef.current = img;
         console.log('[NEBULA] KEGG map lines background SVG loaded');
@@ -1536,6 +1550,7 @@ const GraphCanvas = forwardRef(
       }
       keggBgTextImageRef.current = null;
       const img = new Image();
+      img.crossOrigin = 'anonymous';
       img.onload = () => {
         keggBgTextImageRef.current = img;
         console.log('[NEBULA] KEGG map text background SVG loaded');
@@ -2703,6 +2718,118 @@ const GraphCanvas = forwardRef(
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
       },
+      downloadPNG: async () => {
+        const nodes = nodesRef.current;
+        if (!nodes.length) return;
+
+        const { deletedNodes } = localEditsRef.current;
+        const visibleNodes = nodes.filter(n => !deletedNodes.has(n.id));
+        if (!visibleNodes.length) return;
+
+        const wantLinesBg = keggLayout && (showAllKegg || showKeggLines);
+        const wantTextBg = keggLayout && showPathways;
+
+        // Ensure requested KEGG background SVG layers are loaded before rendering
+        const loadBgImage = (existing, variant) => {
+          if (existing && existing.complete && existing.naturalWidth > 0) {
+            return Promise.resolve(existing);
+          }
+          return new Promise((resolve) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = getApiUrl('kegg-map-bg') + `?variant=${variant}`;
+          });
+        };
+
+        const [keggLinesImg, keggTextImg] = await Promise.all([
+          wantLinesBg ? loadBgImage(keggBgLinesImageRef.current, 'lines') : Promise.resolve(null),
+          wantTextBg ? loadBgImage(keggBgTextImageRef.current, 'text') : Promise.resolve(null),
+        ]);
+
+        const useStruct = nodeDisplayRef.current === 'structure';
+        const KEGG_DEST_X = -4.41, KEGG_DEST_Y = 12.79, KEGG_DEST_W = 4891.49, KEGG_DEST_H = 3195.12;
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        if (keggLinesImg || keggTextImg) {
+          minX = KEGG_DEST_X; minY = KEGG_DEST_Y;
+          maxX = KEGG_DEST_X + KEGG_DEST_W; maxY = KEGG_DEST_Y + KEGG_DEST_H;
+        }
+        visibleNodes.forEach(n => {
+          if (n.x < minX) minX = n.x;
+          if (n.y < minY) minY = n.y;
+          if (n.x > maxX) maxX = n.x;
+          if (n.y > maxY) maxY = n.y;
+        });
+
+        const sidePad = useStruct ? STRUCT_WORLD_H * nodeSizeScale : R_COMPOUND * nodeSizeScale * 4;
+        const bottomPad = sidePad + (showNames ? 70 * nodeSizeScale : 24 * nodeSizeScale);
+        minX -= sidePad; maxX += sidePad;
+        minY -= sidePad; maxY += bottomPad;
+        const worldW = Math.max(1, maxX - minX);
+        const worldH = Math.max(1, maxY - minY);
+
+        // Render onto a dedicated high-resolution offscreen canvas (no screen flicker,
+        // up to 4096px on the longest edge and at least 2x/1600px for smaller custom maps)
+        const MAX_EXPORT_DIM = 4096;
+        const MIN_EXPORT_DIM = 1600;
+        const MAX_EXPORT_SCALE = 4;
+        const maxWorld = Math.max(worldW, worldH);
+        const exportScale = maxWorld > MAX_EXPORT_DIM
+          ? MAX_EXPORT_DIM / maxWorld
+          : Math.min(MAX_EXPORT_SCALE, Math.max(2, MIN_EXPORT_DIM / maxWorld), MAX_EXPORT_DIM / maxWorld);
+
+        const outW = Math.max(1, Math.round(worldW * exportScale));
+        const outH = Math.max(1, Math.round(worldH * exportScale));
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = outW;
+        offCanvas.height = outH;
+
+        const exportTransform = d3.zoomIdentity
+          .translate(-minX * exportScale, -minY * exportScale)
+          .scale(exportScale);
+
+        drawRef.current?.(nodes, {
+          canvas: offCanvas,
+          transform: exportTransform,
+          skipGrid: true,
+          fillBg: true,
+          forceLabels: true,
+          keggLinesImg,
+          keggTextImg,
+        });
+
+        const triggerDownload = (href, shouldRevoke) => {
+          const dl = document.createElement('a');
+          dl.href = href;
+          dl.download = 'metabolic-map.png';
+          document.body.appendChild(dl);
+          dl.click();
+          document.body.removeChild(dl);
+          if (shouldRevoke) setTimeout(() => URL.revokeObjectURL(href), 1000);
+        };
+
+        await new Promise((resolve) => {
+          try {
+            offCanvas.toBlob((blob) => {
+              if (blob) {
+                triggerDownload(URL.createObjectURL(blob), true);
+              } else {
+                try {
+                  triggerDownload(offCanvas.toDataURL('image/png'), false);
+                } catch (err) {
+                  console.warn('[NEBULA] Failed to export metabolic map PNG:', err);
+                }
+              }
+              resolve();
+            }, 'image/png');
+          } catch (err) {
+            console.warn('[NEBULA] Failed to export metabolic map PNG:', err);
+            resolve();
+          }
+        });
+      },
       getNodePositions: () => {
         const positions = {};
         nodesRef.current.forEach(n => { positions[n.id] = { x: n.x, y: n.y }; });
@@ -2888,6 +3015,7 @@ const GraphCanvas = forwardRef(
           degreeMap={degreeMap}
           onDeselectNode={handleDeselectNode}
           nodeReactionsMap={nodeReactionsMap}
+          onQuickSearch={onQuickSearch}
         />
         {ctxMenu && (
           <div

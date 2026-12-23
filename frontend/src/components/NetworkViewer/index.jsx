@@ -8,6 +8,8 @@ import * as d3 from 'd3';
 import { ThemeContext } from '../ThemeProvider/ThemeProvider';
 import GenerationControls from '../NetworkViewer2D/GenerationControls';
 import { RAINBOW_PALETTE } from '../NetworkViewer2D/utils/colorSchemes';
+import { ExternalLink } from 'lucide-react';
+import { getNodeKeggLinks } from '../../utils/keggLinks';
 
 // =============================================================================
 // Constants
@@ -381,7 +383,8 @@ const NodeInfoPanel = styled.div`
   top: 20px;
   right: 20px;
   bottom: 20px;
-  width: 300px;
+  width: 360px;
+  max-width: calc(100vw - 40px);
   z-index: 30;
   background: rgb(var(--surface-overlay) / 0.92);
   backdrop-filter: blur(10px);
@@ -390,7 +393,7 @@ const NodeInfoPanel = styled.div`
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
   color: rgb(var(--text-primary));
   overflow-y: auto;
-  transform: ${props => props.$visible ? 'translateX(0)' : 'translateX(320px)'};
+  transform: ${props => props.$visible ? 'translateX(0)' : 'translateX(400px)'};
   transition: transform 0.3s ease-in-out;
   border: 1px solid rgb(var(--border-primary) / 0.3);
   display: flex;
@@ -432,14 +435,14 @@ const NodeInfoSection = styled.div`
 const NodeInfoSectionTitle = styled.h4`
   margin-top: 0;
   margin-bottom: 8px;
-  font-size: 14px;
+  font-size: 15px;
   color: rgb(var(--text-secondary));
 `;
 
 const NodeInfoTable = styled.table`
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
   
   td {
     padding: 6px 4px;
@@ -465,13 +468,40 @@ const NodeInfoPre = styled.pre`
   background: rgb(var(--surface-inset) / 0.4);
   padding: 10px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 13px;
   overflow-x: auto;
   white-space: pre-wrap;
   word-wrap: break-word;
   margin: 0;
   max-height: 300px;
   overflow-y: auto;
+`;
+
+const KeggLinksList = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+`;
+
+const KeggEntryLink = styled.a`
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600;
+  color: color-mix(in srgb, rgb(var(--brand-primary)) 55%, rgb(var(--text-primary)));
+  background: rgb(var(--surface-inset) / 0.55);
+  border: 1px solid rgb(var(--border-primary) / 0.4);
+  text-decoration: none;
+
+  &:hover {
+    color: color-mix(in srgb, rgb(var(--brand-primary)) 55%, rgb(var(--text-primary)));
+    text-decoration: underline;
+    background: rgb(var(--surface-inset) / 0.8);
+  }
 `;
 
 // Search bar styles
@@ -2102,6 +2132,7 @@ const NetworkViewer3D = forwardRef(({ results, height }, ref) => {
   // Render node info panel
   const renderNodeInfoPanel = () => {
     if (!selectedNode || !nodeApiData) return null;
+    const keggLinks = getNodeKeggLinks(selectedNode);
     
     return (
       <NodeInfoPanel $visible={nodeInfoVisible}>
@@ -2146,6 +2177,28 @@ const NetworkViewer3D = forwardRef(({ results, height }, ref) => {
             </tbody>
           </NodeInfoTable>
         </NodeInfoSection>
+
+        {keggLinks.length > 0 && (
+          <NodeInfoSection>
+            <NodeInfoSectionTitle>KEGG</NodeInfoSectionTitle>
+            <KeggLinksList>
+              {keggLinks.map((link) => (
+                <KeggEntryLink
+                  key={`${link.kind}-${link.id}`}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  title={`Open KEGG entry ${link.id}`}
+                >
+                  <span>{link.label}</span>
+                  <ExternalLink size={14} />
+                </KeggEntryLink>
+              ))}
+            </KeggLinksList>
+          </NodeInfoSection>
+        )}
         
         {isLoading ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: '20px' }}>
@@ -2196,7 +2249,7 @@ const NetworkViewer3D = forwardRef(({ results, height }, ref) => {
           </NodeInfoSection>
         ) : (
           <NodeInfoSection>
-            <p style={{ color: 'rgb(var(--text-muted))', fontSize: '13px' }}>No additional data available</p>
+            <p style={{ color: 'rgb(var(--text-muted))', fontSize: '14px' }}>No additional data available</p>
           </NodeInfoSection>
         )}
       </NodeInfoPanel>

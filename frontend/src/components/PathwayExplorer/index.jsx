@@ -213,6 +213,7 @@ const PathwayExplorer = ({
   deletedReactionNames,
   hideCofactors = false,
   height = '600px',
+  onQuickSearch,
 }) => {
   const { themeName } = useContext(ThemeContext);
   const targets = useMemo(
@@ -784,6 +785,7 @@ const PathwayExplorer = ({
           onIsolate={() => setIsolate((v) => !v)}
           onExportSelection={() => doExport('selection')}
           deletedReactionNames={deletedReactionNames}
+          onQuickSearch={onQuickSearch}
         />
       </div>
     </div>

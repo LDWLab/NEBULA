@@ -314,7 +314,7 @@ const parseSVGLayout = (svgText) => {
   return { byId, byLabel, edgeColors, annotations, textItems, hiddenNodes, collapsedNodes };
 };
 
-const NetworkViewer2D = forwardRef(({ results, searchPairs = [], height = "600px", deletedRows = [], onRestoreRows }, ref) => {
+const NetworkViewer2D = forwardRef(({ results, searchPairs = [], height = "600px", deletedRows = [], onRestoreRows, onQuickSearch }, ref) => {
   const svgRef = useRef(null);
   const containerRef = useRef(null);
   const wrapperRef = useRef(null);
@@ -748,6 +748,7 @@ const NetworkViewer2D = forwardRef(({ results, searchPairs = [], height = "600px
             gridSize={gridSize}
             snapToGrid={snapToGrid}
             nodeOpacity={nodeOpacity}
+            onQuickSearch={onQuickSearch}
           />
 
           {/* Right-side settings panel (arrow toggle) */}

@@ -7,7 +7,7 @@ import useFullscreen from "../NetworkViewer2D/hooks/useFullscreen";
 import HelpOverlay from "../NetworkViewer2D/HelpOverlay";
 import DeletedReactionsBadge from "../DeletedReactionsBadge";
 
-const SimpleGraphViewer = forwardRef(({ results, searchPairs = [], height = "600px", deletedRows = [], onRestoreRows }, ref) => {
+const SimpleGraphViewer = forwardRef(({ results, searchPairs = [], height = "600px", deletedRows = [], onRestoreRows, onQuickSearch }, ref) => {
   const containerRef = useRef(null);
   const wrapperRef = useRef(null);
   const graphCanvasRef = useRef(null);
@@ -266,6 +266,7 @@ const SimpleGraphViewer = forwardRef(({ results, searchPairs = [], height = "600
             showPathways={showPathways}
             keggBgOpacity={keggBgOpacity}
             backboneMatchIds={backboneMatchIds}
+            onQuickSearch={onQuickSearch}
           />
 
           <SettingsPanel

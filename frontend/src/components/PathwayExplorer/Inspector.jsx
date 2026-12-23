@@ -1,7 +1,27 @@
 import React, { useState } from 'react';
-import { X, Pin, Copy, Check, Download, Focus, ArrowRight, Link2, GitFork, GitMerge } from 'lucide-react';
+import {
+  X, Pin, Copy, Check, Download, Focus, ArrowRight, Link2, GitFork, GitMerge, ExternalLink,
+  Search, Target, Route,
+} from 'lucide-react';
 import { PIN_COLORS } from './palette';
 import { shareOf } from './model';
+import {
+  getNodeKeggLinks,
+  extractKeggReactionId,
+  extractKeggEcId,
+  extractKeggEcIds,
+  formatKeggUrl,
+} from '../../utils/keggLinks';
+
+const extractSearchableCompoundId = (rawId) => {
+  if (typeof rawId !== 'string') return null;
+  const cleaned = rawId.trim().replace(/^cpd:/i, '').trim();
+  if (!/^[CZ]\d{5}$/i.test(cleaned)) return null;
+  return cleaned.toUpperCase();
+};
+
+const quickBtnClass =
+  'inline-flex items-center gap-1 max-w-full min-w-0 px-2 py-1 rounded-md text-[11px] font-medium border border-brd/60 bg-surface-inset/50 text-content hover:border-brand hover:text-brand hover:bg-brand/5 transition-colors whitespace-normal break-words [overflow-wrap:anywhere] text-left';
 
 const nameOf = (id, names, labelMode) => ((labelMode !== 'id' && names?.[id]) ? names[id] : id);
 
@@ -18,18 +38,18 @@ const Chip = ({ id, names, labelMode, onClick, onHover, tone }) => (
     onClick={() => onClick(id)}
     onMouseEnter={() => onHover && onHover(id)}
     onMouseLeave={() => onHover && onHover(null)}
-    className={`inline-flex items-center gap-1 max-w-full px-2 py-0.5 rounded-md text-[11px] border hover:border-brand hover:text-brand transition-colors ${
+    className={`inline-flex items-center gap-1 max-w-full min-w-0 px-2 py-0.5 rounded-md text-[11px] border hover:border-brand hover:text-brand transition-colors ${
       tone === 'source' ? 'border-ok/40 text-ok bg-ok/5' : 'border-brd/60 text-content-secondary bg-surface-inset/40'
     }`}
     title={id}
   >
-    <span className="truncate">{nameOf(id, names, labelMode)}</span>
+    <span className="min-w-0 break-words [overflow-wrap:anywhere] text-left">{nameOf(id, names, labelMode)}</span>
   </button>
 );
 
 const Section = ({ title, children, right }) => (
   <div className="px-4 py-3 border-b border-brd/30">
-    <div className="flex items-center justify-between mb-2">
+    <div className="flex items-center justify-between mb-1.5">
       <h4 className="text-[10px] font-bold uppercase tracking-wider text-content-muted">{title}</h4>
       {right}
     </div>
@@ -46,7 +66,7 @@ const ShareBar = ({ value }) => (
 const Inspector = ({
   selection, path, model, names, labelMode, targets, targetColors, pins, synced,
   onClose, onSelectNode, onHoverElements, onTogglePin, onExportSelection, onIsolate, isolate,
-  deletedReactionNames,
+  deletedReactionNames, onQuickSearch,
 }) => {
   const [copied, setCopied] = useState(false);
   if (!selection) return null;
@@ -58,12 +78,42 @@ const Inspector = ({
   };
   const hoverCompound = (cid) => onHoverElements(cid ? { reactions: new Set(), compounds: new Set([cid]) } : null);
 
+  const renderKeggSection = (links) => links.length > 0 && (
+    <Section title="KEGG">
+      <div className="flex flex-wrap gap-1.5">
+        {links.map((link) => (
+          <a
+            key={`${link.kind}-${link.id}`}
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-medium text-link hover:underline border border-brd/60 bg-surface-inset/50"
+            title={`Open KEGG entry ${link.id}`}
+          >
+            <span>{link.label}</span>
+            <ExternalLink className="w-3 h-3 flex-shrink-0" />
+          </a>
+        ))}
+      </div>
+    </Section>
+  );
+
+  const renderExploreSection = (buttons) => buttons.length > 0 && (
+    <Section title="Explore in NEBULA">
+      <div className="flex flex-wrap gap-1.5 min-w-0">
+        {buttons}
+      </div>
+    </Section>
+  );
+
   const actions = (
-    <div className="flex items-center gap-1 flex-wrap">
-      <button onClick={onIsolate} className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border ${isolate ? 'border-brand text-brand bg-brand/10' : 'border-brd/60 text-content-secondary hover:text-content'}`} title="Show only this selection on the canvas">
+    <div className="flex items-center gap-1.5 flex-wrap">
+      <button onClick={onIsolate} className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border ${isolate ? 'border-brand text-brand bg-brand/10' : 'border-brd/60 text-content-secondary hover:text-content'}`} title="Show only this selection on the canvas">
         <Focus className="w-3.5 h-3.5" /> Isolate
       </button>
-      <button onClick={onExportSelection} className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border border-brd/60 text-content-secondary hover:text-content" title="Download a publication SVG of just this selection">
+      <button onClick={onExportSelection} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-brd/60 text-content-secondary hover:text-content" title="Download a publication SVG of just this selection">
         <Download className="w-3.5 h-3.5" /> SVG
       </button>
     </div>
@@ -84,12 +134,12 @@ const Inspector = ({
     body = (
       <>
         <Section title="Actions">
-          <div className="flex items-center gap-1 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
             {actions}
-            <button onClick={() => onTogglePin(path.key)} className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border border-brd/60 text-content-secondary hover:text-content">
+            <button onClick={() => onTogglePin(path.key)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-brd/60 text-content-secondary hover:text-content">
               <Pin className="w-3.5 h-3.5" style={{ color: pinIdx >= 0 ? PIN_COLORS[pinIdx] : undefined }} fill={pinIdx >= 0 ? PIN_COLORS[pinIdx] : 'none'} /> {pinIdx >= 0 ? 'Unpin' : 'Pin'}
             </button>
-            <button onClick={copy} className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border border-brd/60 text-content-secondary hover:text-content">
+            <button onClick={copy} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-brd/60 text-content-secondary hover:text-content">
               {copied ? <Check className="w-3.5 h-3.5 text-ok" /> : <Copy className="w-3.5 h-3.5" />} Copy steps
             </button>
           </div>
@@ -109,7 +159,7 @@ const Inspector = ({
               return (
                 <li
                   key={r.id}
-                  className="flex gap-2.5 group cursor-pointer"
+                  className="flex gap-2 group cursor-pointer"
                   onMouseEnter={() => hoverReaction(r.id)}
                   onMouseLeave={() => hoverReaction(null)}
                   onClick={() => onSelectNode(r.id)}
@@ -126,7 +176,7 @@ const Inspector = ({
                       ))}
                       {(r.ec_list || []).length > 2 && <span className="text-[10px] text-content-muted">+{r.ec_list.length - 2}</span>}
                     </div>
-                    <p className="text-[11px] text-content-secondary leading-snug mt-0.5 break-words">
+                    <p className="text-[11px] text-content-secondary leading-snug mt-0.5 break-words [overflow-wrap:anywhere]">
                       {formatEquation(r.equation, names, labelMode)}
                     </p>
                   </div>
@@ -140,10 +190,58 @@ const Inspector = ({
   } else if (selection.type === 'node' && model.compounds.has(selection.id)) {
     const c = model.compounds.get(selection.id);
     const share = shareOf(c, model.totals);
+    const keggLinks = getNodeKeggLinks({ ...c, type: 'compound' });
+    const compoundSearchId = extractSearchableCompoundId(c.id);
+    const exploreButtons = (compoundSearchId && onQuickSearch) ? [
+      <button
+        key="target"
+        type="button"
+        data-testid="quick-search-target"
+        onClick={(e) => {
+          e.stopPropagation();
+          onQuickSearch({ mode: 'compound', target: compoundSearchId, source: '' });
+        }}
+        className={quickBtnClass}
+        title={`Search pathways producing ${compoundSearchId}`}
+      >
+        <Target className="w-3.5 h-3.5 flex-shrink-0" />
+        <span>Search as Target</span>
+      </button>,
+      <button
+        key="source"
+        type="button"
+        data-testid="quick-search-source"
+        onClick={(e) => {
+          e.stopPropagation();
+          onQuickSearch({ mode: 'compound', source: compoundSearchId, action: 'set-source' });
+        }}
+        className={quickBtnClass}
+        title={`Use ${compoundSearchId} as pathway source`}
+      >
+        <ArrowRight className="w-3.5 h-3.5 flex-shrink-0" />
+        <span>Set as Source</span>
+      </button>,
+      <button
+        key="compounds"
+        type="button"
+        data-testid="quick-search-compounds"
+        onClick={(e) => {
+          e.stopPropagation();
+          onQuickSearch({ mode: 'compounds', compounds: compoundSearchId });
+        }}
+        className={quickBtnClass}
+        title={`Find all reactions involving ${compoundSearchId}`}
+      >
+        <Search className="w-3.5 h-3.5 flex-shrink-0" />
+        <span>Find Reactions</span>
+      </button>,
+    ] : [];
     title = nameOf(c.id, names, labelMode);
     subtitle = `${c.id} · ${ROLE_LABEL[c.role] || c.role} · generation ${c.level}`;
     body = (
       <>
+        {renderKeggSection(keggLinks)}
+        {renderExploreSection(exploreButtons)}
         <Section title="Usage">
           <div className="text-xs text-content-secondary mb-1.5">
             On <b className="text-content">{Math.round(share * 100)}%</b> of listed Paths
@@ -181,9 +279,9 @@ const Inspector = ({
                     onMouseEnter={() => hoverReaction(r.id)} onMouseLeave={() => hoverReaction(null)}>
                     <div className="flex items-center gap-2 text-xs">
                       <span className="font-mono font-semibold text-content group-hover:text-brand">{r.reaction}</span>
-                      <span className="ml-auto text-[10px] text-content-muted tabular-nums">{Math.round(shareOf(r, model.totals) * 100)}%</span>
+                      <span className="ml-auto text-[11px] text-content-muted tabular-nums">{Math.round(shareOf(r, model.totals) * 100)}%</span>
                     </div>
-                    <p className="text-[11px] text-content-muted leading-snug truncate" title={formatEquation(r.equation, names, labelMode)}>
+                    <p className="text-[11px] text-content-muted leading-snug break-words [overflow-wrap:anywhere]" title={formatEquation(r.equation, names, labelMode)}>
                       {formatEquation(r.equation, names, labelMode)}
                     </p>
                   </li>
@@ -196,7 +294,7 @@ const Inspector = ({
             <div className="flex flex-wrap gap-1">
               {c.consumers.map((rid) => (
                 <button key={rid} onClick={() => onSelectNode(rid)} onMouseEnter={() => hoverReaction(rid)} onMouseLeave={() => hoverReaction(null)}
-                  className="font-mono text-[11px] px-1.5 py-0.5 rounded border border-brd/60 text-content-secondary hover:text-brand hover:border-brand">
+                  className="font-mono text-[11px] max-w-full px-2 py-0.5 rounded border border-brd/60 text-content-secondary hover:text-brand hover:border-brand break-words [overflow-wrap:anywhere] text-left">
                   {model.reactions.get(rid)?.reaction}
                 </button>
               ))}
@@ -208,6 +306,59 @@ const Inspector = ({
   } else if (selection.type === 'node' && model.reactions.has(selection.id)) {
     const r = model.reactions.get(selection.id);
     const share = shareOf(r, model.totals);
+    const keggLinks = getNodeKeggLinks({ ...r, type: 'reaction', label: r.reaction });
+    const reactionSearchId = [r.r_id, r.reaction_id, r.reactionId, r.reaction, r.id]
+      .map(extractKeggReactionId)
+      .find(Boolean);
+    const reactionEcIds = [];
+    const seenReactionEc = new Set();
+    for (const ecField of [r.ec_list, r.ecList, r.ec_id]) {
+      for (const ecId of extractKeggEcIds(ecField)) {
+        if (!seenReactionEc.has(ecId)) {
+          seenReactionEc.add(ecId);
+          reactionEcIds.push(ecId);
+        }
+      }
+    }
+    const exploreButtons = [];
+    if (onQuickSearch) {
+      if (reactionSearchId) {
+        exploreButtons.push(
+          <button
+            key="rxn"
+            type="button"
+            data-testid="quick-search-reaction"
+            onClick={(e) => {
+              e.stopPropagation();
+              onQuickSearch({ mode: 'reaction', reaction: reactionSearchId });
+            }}
+            className={quickBtnClass}
+            title={`Trace pathways from reaction ${reactionSearchId}`}
+          >
+            <Route className="w-3.5 h-3.5 flex-shrink-0" />
+            <span>Trace Reaction</span>
+          </button>
+        );
+      }
+      for (const ecId of reactionEcIds) {
+        exploreButtons.push(
+          <button
+            key={`ec-${ecId}`}
+            type="button"
+            data-testid="quick-search-ec"
+            onClick={(e) => {
+              e.stopPropagation();
+              onQuickSearch({ mode: 'ec', ec: ecId });
+            }}
+            className={quickBtnClass}
+            title={`Find all reactions for EC ${ecId}`}
+          >
+            <Search className="w-3.5 h-3.5 flex-shrink-0" />
+            <span>Search EC {ecId}</span>
+          </button>
+        );
+      }
+    }
     title = r.reaction;
     subtitle = `${r.direction === 'reverse' ? 'reverse · ' : ''}fires at generation ${r.level}`;
     const list = (label, ids) => ids.length > 0 && (
@@ -220,11 +371,35 @@ const Inspector = ({
     );
     body = (
       <>
+        {renderKeggSection(keggLinks)}
+        {renderExploreSection(exploreButtons)}
         <Section title="Reaction">
-          <p className="text-xs text-content leading-snug break-words">{formatEquation(r.equation, names, labelMode)}</p>
+          <p className="text-xs text-content leading-snug break-words [overflow-wrap:anywhere]">{formatEquation(r.equation, names, labelMode)}</p>
           {r.ecList?.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
-              {r.ecList.map((ec) => <span key={ec} className="text-[10px] font-mono text-content-secondary bg-surface-inset/60 px-1.5 py-0.5 rounded">EC {ec}</span>)}
+              {r.ecList.map((ec) => {
+                const ecId = extractKeggEcId(ec);
+                if (ecId) {
+                  return (
+                    <a
+                      key={ec}
+                      href={formatKeggUrl(ecId)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 text-[11px] font-mono text-link hover:underline bg-surface-inset/60 px-1.5 py-0.5 rounded border border-brd/40"
+                      title={`Open KEGG entry ${ecId}`}
+                    >
+                      <span>EC {ec}</span>
+                      <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                    </a>
+                  );
+                }
+                return (
+                  <span key={ec} className="inline-block text-[10px] font-mono text-content-secondary bg-surface-inset/60 px-1.5 py-0.5 rounded">EC {ec}</span>
+                );
+              })}
             </div>
           )}
           <div className="mt-3 text-xs text-content-secondary mb-1.5">On <b className="text-content">{Math.round(share * 100)}%</b> of listed Paths</div>
@@ -244,11 +419,14 @@ const Inspector = ({
   }
 
   return (
-    <div className="w-80 flex-shrink-0 h-full border-l border-brd/50 bg-surface-secondary/70 flex flex-col min-h-0">
+    <div
+      data-testid="pathway-inspector"
+      className="absolute inset-y-0 right-0 z-20 w-80 max-w-[calc(100%-1rem)] shadow-2xl lg:static lg:z-auto lg:w-80 lg:shadow-none flex-shrink-0 h-full border-l border-brd/50 bg-surface-secondary/95 backdrop-blur-xl lg:bg-surface-secondary/70 lg:backdrop-blur-none flex flex-col min-h-0"
+    >
       <div className="px-4 py-3 border-b border-brd/40 flex items-start gap-2">
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-content truncate" title={title}>{title}</h3>
-          <p className="text-[11px] text-content-muted truncate">{subtitle}</p>
+          <h3 className="text-sm font-bold text-content break-words [overflow-wrap:anywhere]" title={title}>{title}</h3>
+          <p className="text-[11px] text-content-muted leading-snug break-words">{subtitle}</p>
         </div>
         <button onClick={onClose} className="ml-auto p-1 rounded text-content-muted hover:text-content hover:bg-surface-inset flex-shrink-0" title="Clear selection (Esc)">
           <X className="w-4 h-4" />
@@ -261,7 +439,7 @@ const Inspector = ({
           <ArrowRight className="w-3 h-3 ml-auto flex-shrink-0" />
         </div>
       )}
-      <div className="flex-1 overflow-auto min-h-0">{body}</div>
+      <div className="flex-1 overflow-auto min-h-0 pb-16">{body}</div>
     </div>
   );
 };

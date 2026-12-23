@@ -41,6 +41,7 @@ const ViewPane = ({
   viewTourActive,
   onViewTourClose,
   hideCofactors,
+  onQuickSearch,
 }) => {
   const containerRef = useRef(null);
   const [measuredHeight, setMeasuredHeight] = useState(0);
@@ -124,6 +125,7 @@ const ViewPane = ({
               height={pixelHeight}
               deletedRows={deletedRows}
               onRestoreRows={onRestoreRows}
+              onQuickSearch={onQuickSearch}
             />
           </Suspense>
         </div>
@@ -143,6 +145,7 @@ const ViewPane = ({
               height={pixelHeight}
               deletedRows={deletedRows}
               onRestoreRows={onRestoreRows}
+              onQuickSearch={onQuickSearch}
             />
           </Suspense>
         </div>
@@ -184,6 +187,7 @@ const ViewPane = ({
               onFocusPath={onFocusPath}
               deletedReactionNames={deletedReactionNames}
               hideCofactors={hideCofactors}
+              onQuickSearch={onQuickSearch}
             />
           </Suspense>
         </div>

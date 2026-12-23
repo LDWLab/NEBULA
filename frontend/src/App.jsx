@@ -82,6 +82,8 @@ function App() {
   // Guided tour
   const [tourActive, setTourActive] = useState(false);
   const [dockForceExpanded, setDockForceExpanded] = useState(false);
+  const [openDockRequest, setOpenDockRequest] = useState(null);
+  const dockReqCounterRef = useRef(0);
   const [viewTourActive, setViewTourActive] = useState(false);
   const [helpMenuOpen, setHelpMenuOpen] = useState(false);
   const helpMenuRef = useRef(null);
@@ -334,6 +336,144 @@ function App() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleQuickSearch = async (spec) => {
+    if (!spec || typeof spec !== 'object') return;
+    setError(null);
+    setFocusedPath(null);
+
+    if (spec.action === 'set-source') {
+      const sourceId = typeof spec.source === 'string' ? spec.source.trim().toUpperCase() : '';
+      if (!/^[CZ]\d{5}$/.test(sourceId)) return;
+
+      const targetPairIdx = searchPairs.findIndex(
+        (p) => (p.mode || 'compound') === 'compound' && p.target && p.target.trim()
+      );
+      if (targetPairIdx >= 0) {
+        const updatedPairs = searchPairs.map((p, idx) =>
+          idx === targetPairIdx ? { ...p, source: sourceId, sourceDisplay: '' } : p
+        );
+        await handleMultiSearch(updatedPairs);
+        return;
+      }
+
+      const emptyCompoundIdx = searchPairs.findIndex(
+        (p) => (p.mode || 'compound') === 'compound'
+      );
+      let focusIdx = 0;
+      if (emptyCompoundIdx >= 0) {
+        focusIdx = emptyCompoundIdx;
+        handleSetSearchPairs((prev) =>
+          prev.map((p, idx) =>
+            idx === emptyCompoundIdx ? { ...p, source: sourceId, sourceDisplay: '' } : p
+          )
+        );
+      } else {
+        focusIdx = 0;
+        handleSetSearchPairs([
+          {
+            mode: 'compound',
+            source: sourceId,
+            target: '',
+            reaction: '',
+            ec: '',
+            compounds: [],
+            matchMode: 'any',
+            sourceDisplay: '',
+            targetDisplay: '',
+            visible: true,
+          },
+        ]);
+      }
+      setOpenDockRequest({
+        nonce: ++dockReqCounterRef.current,
+        focusTargetIndex: focusIdx,
+      });
+      return;
+    }
+
+    const mode = spec.mode || 'compound';
+    let newPair = null;
+
+    if (mode === 'compound') {
+      const targetId = typeof spec.target === 'string' ? spec.target.trim().toUpperCase() : '';
+      const sourceId = typeof spec.source === 'string' ? spec.source.trim().toUpperCase() : '';
+      if (!/^[CZ]\d{5}$/.test(targetId)) return;
+      if (sourceId && !/^[CZ]\d{5}$/.test(sourceId)) return;
+      newPair = {
+        mode: 'compound',
+        source: sourceId,
+        target: targetId,
+        reaction: '',
+        ec: '',
+        compounds: [],
+        matchMode: 'any',
+        sourceDisplay: '',
+        targetDisplay: '',
+        visible: true,
+      };
+    } else if (mode === 'compounds') {
+      const rawList = Array.isArray(spec.compounds) ? spec.compounds : [spec.compounds];
+      const compounds = rawList
+        .map((c) => (typeof c === 'string' ? c.trim().toUpperCase() : ''))
+        .filter((c) => /^[CZ]\d{5}$/.test(c));
+      if (compounds.length === 0) return;
+      newPair = {
+        mode: 'compounds',
+        source: '',
+        target: '',
+        reaction: '',
+        ec: '',
+        compounds,
+        matchMode: spec.matchMode === 'all' ? 'all' : 'any',
+        sourceDisplay: '',
+        targetDisplay: '',
+        visible: true,
+      };
+    } else if (mode === 'reaction') {
+      const reactionId = typeof spec.reaction === 'string' ? spec.reaction.trim().toUpperCase() : '';
+      if (!/^R\d{5}$/.test(reactionId)) return;
+      newPair = {
+        mode: 'reaction',
+        source: '',
+        target: '',
+        reaction: reactionId,
+        ec: '',
+        compounds: [],
+        matchMode: 'any',
+        sourceDisplay: '',
+        targetDisplay: '',
+        visible: true,
+      };
+    } else if (mode === 'ec') {
+      const ecId = typeof spec.ec === 'string' ? spec.ec.trim() : '';
+      if (!/^\d+(\.\d+){3}$/.test(ecId)) return;
+      newPair = {
+        mode: 'ec',
+        source: '',
+        target: '',
+        reaction: '',
+        ec: ecId,
+        compounds: [],
+        matchMode: 'any',
+        sourceDisplay: '',
+        targetDisplay: '',
+        visible: true,
+      };
+    }
+
+    if (!newPair) return;
+
+    if (mode !== 'compound') {
+      if (activeView === 'tree') {
+        handleActiveViewChange('network2d');
+      } else if (isSplit && secondaryView === 'tree') {
+        handleSecondaryViewChange(activeView === 'network2d' ? 'table' : 'network2d');
+      }
+    }
+
+    await handleMultiSearch([newPair]);
   };
 
   const handleToggleVisibility = useCallback((pairIndex) => {
@@ -623,6 +763,7 @@ function App() {
     onRemoveRows: handleRemoveRows,
     onRestoreRows: handleRestoreRows,
     hideCofactors,
+    onQuickSearch: handleQuickSearch,
   };
 
   return (
@@ -681,6 +822,7 @@ function App() {
         onClearResults={handleClearResults}
         forceExpanded={dockForceExpanded}
         onForceCollapse={handleTourCollapseDock}
+        openDockRequest={openDockRequest}
       />
 
       {/* ── Error toast ── */}
@@ -740,7 +882,7 @@ function App() {
           <h1 className="text-4xl sm:text-5xl font-extrabold bg-clip-text text-transparent leading-tight mb-3" style={{ backgroundImage: `linear-gradient(to right, rgb(var(--brand-gradient-from)), rgb(var(--brand-gradient-via)), rgb(var(--brand-gradient-to)))` }}>
             NEBULA
           </h1>
-          <p className="text-sm text-content-secondary font-medium mb-6 max-w-md">
+          <p className="text-sm text-content-secondary font-medium mb-6 max-w-md text-center">
             Network of Enzymatic Biochemical Units, Links, and Associations
           </p>
           <p className="text-content-secondary mb-8 max-w-lg text-base sm:text-lg leading-relaxed text-center">
@@ -827,7 +969,7 @@ function App() {
               Guided tour
             </button>
             <div className="flex items-center justify-between gap-2 border-t border-brd/40 px-3.5 py-2">
-              <span className="text-[12px] font-medium text-content-secondary">Text size</span>
+              <span className="text-[12px] font-medium text-content-secondary">Display zoom</span>
               <TextSizeControl label={false} />
             </div>
           </div>
