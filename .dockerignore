@@ -1,0 +1,33 @@
+# Virtual environments and caches
+venv/
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+**/*.pyc
+*.pyo
+**/*.pyo
+.pytest_cache/
+*.pkl
+
+# Node dependencies and local build output (rebuilt in Docker stage 1)
+frontend/node_modules/
+backend/static/
+
+# Git, IDE, process state, and local env files
+.git/
+.gitignore
+.pids/
+.zed/
+.rules/
+.env
+
+# Notebooks and non-runtime documentation/rebuttal artifacts
+# NOTE: docs/guide/ and backend/data/ are intentionally preserved!
+notebooks/
+docs/*.docx
+docs/*.md
+docs/rebuttal_assets/
+docs/analysis/
+docs/data_processing/
+REMEDIATION_PLAN.md

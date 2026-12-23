@@ -43,6 +43,26 @@ npm run dev
 
 `run.sh` and `run.ps1` start and stop both services. To serve the built interface from the backend, run `npm run build` in `frontend/` (it writes to `backend/static`).
 
+## Docker / Docker Compose Deployment
+
+A multi-stage `Dockerfile` and `docker-compose.yml` are included so NEBULA can be built and run locally in a single container (building the frontend into `backend/static` and serving both the API and SPA via FastAPI on port `8020`):
+
+```bash
+docker compose up --build
+```
+
+Once running, open:
+- **Application:** `http://localhost:8020/NEBULA/` (also served at `http://localhost:8020/`)
+- **Healthcheck:** `http://localhost:8020/api/health`
+
+To restrict CORS origins or customize runtime settings, create a `.env` file (or export environment variables before running Compose):
+
+```env
+ALLOWED_ORIGINS=http://localhost:8020,https://apollo2.chemistry.gatech.edu
+```
+
+By default, `docker-compose.yml` sets `ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-*}` and single-threaded BLAS variables (`OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`, `MKL_NUM_THREADS=1`), and monitors `http://127.0.0.1:8020/api/health` via the container healthcheck. To stop the container, run `docker compose down`.
+
 ## Maintaining the documentation
 
 - Pages live in `docs/guide/*.md` and are listed in `docs/guide/manifest.json`. Images go in `docs/guide/images/`.
