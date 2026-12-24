@@ -43,7 +43,7 @@ export const tableTourSteps = [
   {
     icon: Dna,
     title: 'Enzymes and proteins',
-    body: 'A blue EC button opens the Protein Domain Viewer for that enzyme class: the proteins that carry it out, their ECOD domains, binding and active sites, and the AlphaFold structure.',
+    body: 'A blue EC button opens the Protein Domain Viewer for that enzyme class: ranked proteins across organisms, their ECOD domains, binding and active sites, and 3D structures (experimental PDB <= 5.0 A when available, or AlphaFold DB models with pLDDT confidence as fallback).',
     placement: 'center',
     glyphs: ['mr-ec'],
     docSlug: 'view-protein-domains',
@@ -117,7 +117,7 @@ export const treeTourSteps = [
   {
     icon: Focus,
     title: 'Inspector and Isolate',
-    body: 'The right panel shows the ordered steps of a Path, or for a compound the reactions that make it and use it, or for a reaction what it requires, produces and which cofactors it assumes. Isolate redraws only your selection.',
+    body: 'The right panel shows the ordered steps of a Path, or for a compound or reaction its KEGG cross-links, Explore in NEBULA quick-search buttons, and participating reactions/compounds. Isolate redraws only your selection.',
     placement: 'center',
   },
   {
@@ -176,7 +176,7 @@ export const mapTourSteps = [
   {
     icon: Hexagon,
     title: 'Find and lock',
-    body: 'Find Compound jumps to a compound by name or ID. Drag dots to move them; a dashed red ring marks a locked position. Reset layout and Minimize edge lengths tidy things up.',
+    body: 'Find Compound jumps to a compound by name or ID. Click any compound to open the Selection panel with KEGG links and Explore in NEBULA quick-search actions. Drag dots to move them; a dashed red ring marks a locked position. Reset layout and Minimize edge lengths tidy things up.',
     placement: 'center',
     glyphs: ['mm-locked'],
   },
@@ -235,7 +235,7 @@ export const network2dTourSteps = [
   {
     icon: MousePointer,
     title: 'Selecting and rings',
-    body: 'Click pins a node and highlights its connections; Shift+click pins several; Ctrl/Cmd+drag draws a selection box. A glow ring is pinned or hovered, a dashed amber ring is locked (middle-click), a heavy border is a collapsed branch (Ctrl/Cmd+click).',
+    body: 'Click pins a node, highlights its connections, and opens the Selection panel with KEGG cross-links, Explore in NEBULA quick-search buttons, and Open Protein Viewer (on EC ellipses); Shift+click pins several; Ctrl/Cmd+drag draws a selection box. A glow ring is pinned or hovered, a dashed amber ring is locked (middle-click), a heavy border is a collapsed branch (Ctrl/Cmd+click).',
     placement: 'center',
     glyphs: ['rn-hover', 'rn-locked', 'rn-collapsed', 'rn-overlay'],
   },

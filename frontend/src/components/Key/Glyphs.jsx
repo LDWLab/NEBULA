@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import {
-  ChevronRight, Filter, Settings2, Eye, EyeOff, Layers, Upload, Download, Palette,
+  ChevronRight, Filter, Settings, Settings2, Eye, EyeOff, Layers, Upload, Download, Palette,
 } from 'lucide-react';
 import { ThemeContext } from '../ThemeProvider/ThemeProvider';
 import { RAINBOW_PALETTE } from '../NetworkViewer2D/utils/colorSchemes';
@@ -279,7 +279,8 @@ const DRAW = {
 
 const ICONS = {
   'ui-expand': ChevronRight, 'ui-filter': Filter, 'ui-columns': Settings2, 'ui-eye': Eye,
-  'ui-eye-off': EyeOff, 'ui-combined': Layers, 'ui-upload': Upload, 'ui-download': Download, 'ui-theme': Palette,
+  'ui-eye-off': EyeOff, 'ui-combined': Layers, 'ui-upload': Upload, 'ui-download': Download,
+  'ui-settings': Settings, 'ui-theme': Palette,
 };
 
 export const GLYPH_IDS = new Set([...Object.keys(DRAW), ...Object.keys(ICONS)]);

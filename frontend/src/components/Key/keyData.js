@@ -63,7 +63,7 @@ export const KEY_VIEWS = {
         items: [
           ['rn-compound', 'Circle: compound (species)', 'A metabolite or cofactor. With Structures on it becomes its 2D chemical drawing. Colour follows the colour mode (generation by default).'],
           ['rn-reaction', 'Rounded rectangle: reaction complex', 'The left rectangle is the reactant complex (all substrates together); the right rectangle is the product complex.'],
-          ['rn-ec', 'Ellipse: EC number', 'The enzyme class that catalyses the reaction. Click it in Metabolome Records, or right-click it here, to open the Protein Domain Viewer.'],
+          ['rn-ec', 'Ellipse: EC number', 'The enzyme class that catalyses the reaction. Click it for KEGG links and Open Protein Viewer in the Selection panel, right-click it here, or click an EC button in Metabolome Records.'],
         ],
       },
       {
@@ -190,7 +190,7 @@ export const KEY_VIEWS = {
           ['ui-eye-off', 'Closed eye: cofactors hidden', 'Click to show them again.'],
           ['ui-upload', 'Upload arrow: import session', 'Load a session .json exported earlier.'],
           ['ui-download', 'Download arrow: export session', 'Save searches, results and view state to a .json file.'],
-          ['ui-theme', 'Palette: theme', 'Switch between the six NEBULA themes.'],
+          ['ui-settings', 'Gear: settings', 'Adjust Display zoom and switch between the six NEBULA themes.'],
         ],
       },
       {
