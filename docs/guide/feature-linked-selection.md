@@ -6,10 +6,10 @@ Path Finder can **drive the other viewers**. Select a Path (or a compound or rea
 
 ## How to use it
 
-1. Open [Path Finder](view-path-finder).
+1. Open [Path Finder](view-path-finder.md).
 2. Make sure **Linked** is on in the toolbar (the default).
 3. Click a Path card, a compound, or a reaction.
-4. Switch to another viewer, or use [Split view](feature-split-view) to see both.
+4. Switch to another viewer, or use [Split view](feature-split-view.md) to see both.
 
 The other viewers now show **only the reactions of the selection**:
 
@@ -35,7 +35,7 @@ Click **Linked** to switch to **Unlinked**. Selections in Path Finder then stay 
 
 ## Deleted reactions and "broken" Paths
 
-If you delete reactions in [Metabolome Records](view-metabolome-records):
+If you delete reactions in [Metabolome Records](view-metabolome-records.md):
 
 - Path Finder draws them as **dashed red squares with a struck-through ID**.
 - Any Path that uses one is marked **broken** in the list.

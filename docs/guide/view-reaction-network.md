@@ -1,8 +1,8 @@
 # Reaction Network
 
-**Reaction Network** draws your results as a **hypergraph** with the network-expansion order as its coordinate system. Compounds and reactions are placed by the **generation** at which they become reachable from the seed compounds, so you can see how the network grows step by step and where it branches [[9]](references#ref-9).
+**Reaction Network** draws your results as a **hypergraph** with the network-expansion order as its coordinate system. Compounds and reactions are placed by the **generation** at which they become reachable from the seed compounds, so you can see how the network grows step by step and where it branches [[9]](references.md#ref-9).
 
-If you have not met the idea of complexes and stoichiometry, read [Hypergraphs and stoichiometry](concept-hypergraph) first. It is short.
+If you have not met the idea of complexes and stoichiometry, read [Hypergraphs and stoichiometry](concept-hypergraph.md) first. It is short.
 
 ---
 
@@ -34,7 +34,7 @@ and each generation owns a **band of four columns** in this order: compound, rea
 |---|---|
 | ![](sym:rn-compound) | **Circle: compound.** A metabolite or cofactor. With **Structures** on, it becomes the compound's 2D chemical drawing. |
 | ![](sym:rn-reaction) | **Rounded rectangle: reaction complex.** All reactants together (left) or all products together (right). |
-| ![](sym:rn-ec) | **Ellipse: EC number.** The enzyme class. Right-click it, or click the EC in Metabolome Records, to open the [Protein Domain Viewer](view-protein-domains). |
+| ![](sym:rn-ec) | **Ellipse: EC number.** The enzyme class. Right-click it, or click the EC in Metabolome Records, to open the [Protein Domain Viewer](view-protein-domains.md). |
 
 ### Lines
 
@@ -96,19 +96,19 @@ Clicking any compound, reaction, or EC node opens its card in the **Selection** 
 
 - **Compound (`C#####` / `Z#####`):** **Search as Target** (runs a **Cmpd** search for pathways producing the compound), **Set as Source** (sets the compound as the source in your active **Cmpd** query, or focuses the search bar to pick a target), and **Find Reactions** (runs a **Cmpds** search listing all reactions involving that compound).
 - **Reaction (`R#####`):** **Trace Reaction** (runs an **Rxn** query for valid `R#####` entries) and **Search EC `<id>`** (runs an **EC** search for each valid EC number).
-- **Enzyme (EC):** **Search EC Reactions** (runs an **EC** query) and **Open Protein Viewer** (opens the [Protein Domain Viewer](view-protein-domains) for that EC).
+- **Enzyme (EC):** **Search EC Reactions** (runs an **EC** query) and **Open Protein Viewer** (opens the [Protein Domain Viewer](view-protein-domains.md) for that EC).
 
 ### Right-click menu
 
 - **Colour** (fill and border), **border style** (solid, dashed, dotted, none) and **opacity** for the node (or all selected nodes), with **Reset colors & border**.
 - **Hide this node.** **Show all hidden (n)** brings them back.
-- **Protein Viewer** (EC ellipses only): opens the [Protein Domain Viewer](view-protein-domains).
+- **Protein Viewer** (EC ellipses only): opens the [Protein Domain Viewer](view-protein-domains.md).
 - **Collapse subtree / Expand subtree** (reaction rectangles).
 - **Align / Distribute** (when two or more nodes are selected).
 
 ### Overlay: which search made this?
 
-With **Overlay** on (Settings > Graph), nodes and lines get coloured outlines in the colours of the search queries that produced them. A node found by several queries has several outlines. See [Multi-search](feature-multi-search).
+With **Overlay** on (Settings > Graph), nodes and lines get coloured outlines in the colours of the search queries that produced them. A node found by several queries has several outlines. See [Multi-search](feature-multi-search.md).
 
 ---
 
@@ -177,6 +177,6 @@ Press <kbd>H</kbd> in the viewer for the same list.
 
 ## Tips
 
-- Too dense? Turn on [cofactor hiding](feature-cofactors) (eye icon in the top bar), or use the timeline to show a window of generations.
-- Pair it with Metabolome Records in [Split view](feature-split-view): select rows on one side and see them on the other.
-- Exported SVGs can be re-imported, so you can arrange a figure once and reuse the layout. See [Export and import](feature-export-import).
+- Too dense? Turn on [cofactor hiding](feature-cofactors.md) (eye icon in the top bar), or use the timeline to show a window of generations.
+- Pair it with Metabolome Records in [Split view](feature-split-view.md): select rows on one side and see them on the other.
+- Exported SVGs can be re-imported, so you can arrange a figure once and reuse the layout. See [Export and import](feature-export-import.md).

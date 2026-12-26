@@ -1,6 +1,6 @@
 # Interface overview
 
-A tour of every control that is always on screen. Viewer-specific controls are explained on each [viewer page](view-metabolome-records).
+A tour of every control that is always on screen. Viewer-specific controls are explained on each [viewer page](view-metabolome-records.md).
 
 ---
 
@@ -9,7 +9,7 @@ A tour of every control that is always on screen. Viewer-specific controls are e
 ![The expanded search dock](images/ui-dock-expanded.png "The search dock, opened. Numbered items are explained below.")
 
 1. **Colour dot.** The colour of this query in every viewer. Click it to choose another colour.
-2. **Mode selector.** `Cmpd` (compound), `Rxn` (reaction), `EC` (enzyme class) or `Cmpds` (a set of compounds). See [Search modes](feature-search).
+2. **Mode selector.** `Cmpd` (compound), `Rxn` (reaction), `EC` (enzyme class) or `Cmpds` (a set of compounds). See [Search modes](feature-search.md).
 3. **Source → Target.** In `Cmpd` mode, **Target** is required and **Source** is optional.
 4. **Result count and eye.** After a search, the green number is how many reactions the query returned. The eye shows or hides just that query.
 5. **Add query.** Adds another row so you can compare searches.
@@ -32,11 +32,11 @@ Other top-bar behaviour:
 
 | Tab | Viewer |
 |---|---|
-| **Metabolome Records** | [table of reactions](view-metabolome-records) |
-| **Path Finder** | [minimal Paths to your target](view-path-finder) |
-| **Metabolic Map** | [KEGG global map](view-metabolic-map) |
-| **Reaction Network** | [hypergraph by generation](view-reaction-network) |
-| **Split / Single** | [show two viewers side by side](feature-split-view) |
+| **Metabolome Records** | [table of reactions](view-metabolome-records.md) |
+| **Path Finder** | [minimal Paths to your target](view-path-finder.md) |
+| **Metabolic Map** | [KEGG global map](view-metabolic-map.md) |
+| **Reaction Network** | [hypergraph by generation](view-reaction-network.md) |
+| **Split / Single** | [show two viewers side by side](feature-split-view.md) |
 
 The switcher only appears once you have results.
 
@@ -57,11 +57,11 @@ The switcher only appears once you have results.
 |---|---|
 | **Tracing paths…** | A search is running. |
 | **Search Error** (red card) | The query failed, usually because an ID was not found. |
-| **Showing Path 3 → L-Glutamate · 7 reactions** (chip at the top) | You selected something in Path Finder while *Linked* is on, so the other viewers show only those reactions. Use **Open in Path Finder** to go back, or **×** to show everything again. See [Linked selection](feature-linked-selection). |
+| **Showing Path 3 → L-Glutamate · 7 reactions** (chip at the top) | You selected something in Path Finder while *Linked* is on, so the other viewers show only those reactions. Use **Open in Path Finder** to go back, or **×** to show everything again. See [Linked selection](feature-linked-selection.md). |
 | Red **N deleted** badge | You deleted rows in Metabolome Records. Click it to restore them. |
 
 ---
 
 ## Settings & themes
 
-The **Settings** gear icon in the top bar opens **Display zoom** and the six colour themes (the palette icon at the top of the documentation also switches themes). Every viewer, key, tour card and documentation page follows the theme. See [Themes and accessibility](feature-themes-accessibility).
+The **Settings** gear icon in the top bar opens **Display zoom** and the six colour themes (the palette icon at the top of the documentation also switches themes). Every viewer, key, tour card and documentation page follows the theme. See [Themes and accessibility](feature-themes-accessibility.md).

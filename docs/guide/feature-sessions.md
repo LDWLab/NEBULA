@@ -48,4 +48,4 @@ Sessions do not carry the Path Finder route graphs. After importing, Path Finder
 
 - Session files are plain JSON. They can be kept in version control.
 - Size depends on how many results you have; a few hundred kilobytes is typical.
-- To save a **figure** rather than a session, use [Export and import](feature-export-import).
+- To save a **figure** rather than a session, use [Export and import](feature-export-import.md).

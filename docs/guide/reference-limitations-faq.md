@@ -4,7 +4,7 @@
 
 ## Limitations
 
-These are inherent to how NEBULA works [[9]](references#ref-9).
+These are inherent to how NEBULA works [[9]](references.md#ref-9).
 
 | Limitation | What it means for you |
 |---|---|
@@ -13,7 +13,7 @@ These are inherent to how NEBULA works [[9]](references#ref-9).
 | **Experimental PDB coverage & AlphaFold fallback.** | Experimental PDB structures (`<= 5.0` Å) are shown whenever available, but cover only a subset of enzymes and reflect specific constructs or assemblies. When no qualifying PDB structure exists, NEBULA falls back to AlphaFold DB models with per-residue and per-domain **pLDDT** confidence metrics; these models provide uniform coverage but lack bound ligands and conformational ensembles. |
 | **Generation is a property of the seed set.** | Change the seed set and generations change. Generation means "distance from the seeds in the expansion", not time. |
 | **The metabolic layer is a fixed copy.** | Results are reproducible, but they will not reflect KEGG updates until NEBULA is updated. |
-| **Path lists can be capped.** | Some targets have more Paths than can be listed. See [AND-OR logic and Paths](concept-and-or-paths#when-the-list-is-capped). |
+| **Path lists can be capped.** | Some targets have more Paths than can be listed. See [AND-OR logic and Paths](concept-and-or-paths.md#when-the-list-is-capped). |
 
 The manuscript names natural extensions: thermodynamic constraints, organism-specific gene content for comparative back-tracing, and phylogenetically dated fold ages.
 
@@ -25,23 +25,23 @@ The manuscript names natural extensions: thermodynamic constraints, organism-spe
 
 | I want to… | Use |
 |---|---|
-| Read exact reactions, filter, delete, find enzymes | [Metabolome Records](view-metabolome-records) |
-| See every way to make a compound | [Path Finder](view-path-finder) |
-| See where compounds sit in global metabolism | [Metabolic Map](view-metabolic-map) |
-| See reactants, enzymes and products, generation by generation | [Reaction Network](view-reaction-network) |
-| Study the enzyme, its domains and structure | [Protein Domain Viewer](view-protein-domains) |
+| Read exact reactions, filter, delete, find enzymes | [Metabolome Records](view-metabolome-records.md) |
+| See every way to make a compound | [Path Finder](view-path-finder.md) |
+| See where compounds sit in global metabolism | [Metabolic Map](view-metabolic-map.md) |
+| See reactants, enzymes and products, generation by generation | [Reaction Network](view-reaction-network.md) |
+| Study the enzyme, its domains and structure | [Protein Domain Viewer](view-protein-domains.md) |
 
 ### Why is Path Finder empty?
-It only works for **Cmpd** searches. If you imported a [session](feature-sessions), press **Explore** again to rebuild it.
+It only works for **Cmpd** searches. If you imported a [session](feature-sessions.md), press **Explore** again to rebuild it.
 
 ### The Metabolic Map shows dots but no arrows.
 Edges are hidden by default. Open **Map Settings** and set **Edges** to **Pruned** or **All**.
 
 ### Why does the same reaction appear twice?
-Each reaction is stored in both directions, and some reactions have `_v1`, `_v2` variants that write cofactors explicitly. Hide cofactors (eye icon) to merge variants. See [Identifiers](concept-identifiers).
+Each reaction is stored in both directions, and some reactions have `_v1`, `_v2` variants that write cofactors explicitly. Hide cofactors (eye icon) to merge variants. See [Identifiers](concept-identifiers.md).
 
 ### What is a "seed" compound?
-A compound assumed available from the start of the network expansion (generation 0). See [Generations](concept-generations).
+A compound assumed available from the start of the network expansion (generation 0). See [Generations](concept-generations.md).
 
 ### What is the difference between generation, steps and depth?
 - **Generation:** when the expansion first reaches a compound.
@@ -49,7 +49,7 @@ A compound assumed available from the start of the network expansion (generation
 - **Depth:** the longest chain of reactions in a Path that must run one after another.
 
 ### What does a hollow square in Path Finder mean?
-A reaction that is valid on a route to the target but is not part of any *listed* Path. See the [Path Finder key](view-path-finder#reactions-are-squares).
+A reaction that is valid on a route to the target but is not part of any *listed* Path. See the [Path Finder key](view-path-finder.md#reactions-are-squares).
 
 ### Why is my target missing or "unreachable"?
 It may not be reachable from the seed set (and your Source) with the reactions in the data. A yellow card in Path Finder explains which case applies.
@@ -61,13 +61,13 @@ They fetch data live from KEGG, UniProt, PDB (RCSB/PDBe) or AlphaFold DB. Check 
 The metabolic viewers use only data on the NEBULA server, but the server itself fetches KEGG definitions, and your browser loads fonts and the 3D library from the internet. Protein views need UniProt, PDB (RCSB/PDBe) and AlphaFold DB.
 
 ### My text or interface is too small, or too large.
-Use the **Display zoom** (**Aa − +**) control inside the top-bar **Settings** (gear) menu or the Help menu. See [Themes and accessibility](feature-themes-accessibility).
+Use the **Display zoom** (**Aa − +**) control inside the top-bar **Settings** (gear) menu or the Help menu. See [Themes and accessibility](feature-themes-accessibility.md).
 
 ### Can I get the data as a file?
-Yes: session export (JSON) and SVG/PNG figures. See [Export and import](feature-export-import). The server also offers a CSV download endpoint ([API](reference-api)).
+Yes: session export (JSON) and SVG/PNG figures. See [Export and import](feature-export-import.md). The server also offers a CSV download endpoint ([API](reference-api.md)).
 
 ### How do I cite NEBULA?
-See [How to cite](references#how-to-cite).
+See [How to cite](references.md#how-to-cite).
 
 ---
 

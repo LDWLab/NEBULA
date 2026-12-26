@@ -75,8 +75,11 @@ files.forEach((slug) => {
       continue;
     }
     if (/^(https?:|mailto:)/.test(href)) continue;
-    const [target, anchor] = href.split('#');
-    const page = target || slug;
+    const [targetRaw, anchor] = href.split('#');
+    if (targetRaw && !targetRaw.endsWith('.md')) {
+      err(file, `link "${href}" is missing .md extension (breaks on GitHub)`);
+    }
+    const page = (targetRaw || slug).replace(/\.md$/i, '');
     if (!slugs.includes(page)) { err(file, `link to unknown page "${href}"`); continue; }
     if (anchor && !anchorsByPage[page].has(anchor)) err(file, `link "${href}": no heading or id "${anchor}" in ${page}.md`);
   }
@@ -96,14 +99,14 @@ files.forEach((slug) => {
 // Citations resolve
 const refPage = anchorsByPage.references || new Set();
 Object.entries(contentByPage).forEach(([slug, text]) => {
-  for (const m of text.matchAll(/references#(ref-\d+)/g)) {
+  for (const m of text.matchAll(/references(?:\.md)?#(ref-\d+)/g)) {
     if (!refPage.has(m[1])) err(`${slug}.md`, `citation ${m[1]} not found in references.md`);
   }
 });
 
 // Each cited reference is used at least once (warning)
 const cited = new Set();
-Object.values(contentByPage).forEach((t) => { for (const m of t.matchAll(/references#(ref-\d+)/g)) cited.add(m[1]); });
+Object.values(contentByPage).forEach((t) => { for (const m of t.matchAll(/references(?:\.md)?#(ref-\d+)/g)) cited.add(m[1]); });
 [...refPage].filter((a) => /^ref-\d+$/.test(a) && !cited.has(a)).forEach((a) => warnings.push(`references.md: ${a} is never cited`));
 
 console.log(`Checked ${files.length} pages, ${[...cited].length} distinct citations, ${ALL_GLYPH_IDS.size} key glyphs.`);

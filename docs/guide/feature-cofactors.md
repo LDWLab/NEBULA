@@ -13,7 +13,7 @@ The **eye** in the top bar (it appears once you have results):
 | Open eye | Cofactors are **shown** (default). | Hide them. |
 | Closed eye | Cofactors are **hidden**. | Show them. |
 
-> **Note:** The eye on a *query row* is different: it hides one search, not cofactors. See [Multi-search](feature-multi-search).
+> **Note:** The eye on a *query row* is different: it hides one search, not cofactors. See [Multi-search](feature-multi-search.md).
 
 ---
 
@@ -27,7 +27,7 @@ NEBULA writes cofactors as **`Z` compounds** ("Z" for the cofactor *role*), as o
 | **Iron-sulfur clusters** | 2Fe2S, 3Fe4S, 4Fe4S, Generic FeS | Generation 0 (seed). |
 | **Coenzymes and prosthetic groups** | NAD/NADP, CoA, FAD, FMN, PLP, SAM, Heme, Biotin, Glutathione, Ubiquinone … | At the generation where their own synthesis is complete. |
 
-Metal centres are part of the seed set. For most other cofactors NEBULA includes a synthesis route in the network; when it is complete, a single *renaming reaction* (`RZ_…`) assigns the product to its conserved cofactor role [[9]](references#ref-9). That is why some coenzymes have a generation of their own.
+Metal centres are part of the seed set. For most other cofactors NEBULA includes a synthesis route in the network; when it is complete, a single *renaming reaction* (`RZ_…`) assigns the product to its conserved cofactor role [[9]](references.md#ref-9). That is why some coenzymes have a generation of their own.
 
 ### Two different "cofactor" ideas
 
@@ -46,9 +46,9 @@ When cofactors are hidden:
 2. A reaction that is **left with nothing on one side** is dropped.
 3. **Variants are merged.** Reactions with the same base ID (for example `R00470` and `R00470_v1`) and the same remaining compounds and stoichiometry become **one** reaction, with their EC numbers combined.
 
-Variants exist only because cofactors are written out explicitly, so with cofactors hidden you see each real transformation once ([Identifiers](concept-identifiers)).
+Variants exist only because cofactors are written out explicitly, so with cofactors hidden you see each real transformation once ([Identifiers](concept-identifiers.md)).
 
-The filter is **global**: it applies to every viewer, and to both sides of a [split view](feature-split-view).
+The filter is **global**: it applies to every viewer, and to both sides of a [split view](feature-split-view.md).
 
 ---
 

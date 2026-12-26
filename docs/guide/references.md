@@ -1,6 +1,6 @@
 # References
 
-Numbers in square brackets throughout this guide, such as [[9]](references#ref-9), point to this list. The numbering follows the NEBULA manuscript.
+Numbers in square brackets throughout this guide, such as [[9]](references.md#ref-9), point to this list. The numbering follows the NEBULA manuscript.
 
 ---
 

@@ -4,11 +4,11 @@ What you can save from NEBULA, and what you can bring back.
 
 | What | From | Format | Can be re-imported? |
 |---|---|---|---|
-| Whole session (queries, results, layout) | Top bar, download arrow | `.json` | Yes: top bar, upload arrow ([Sessions](feature-sessions)) |
-| Routes as a figure | [Path Finder](view-path-finder), **Export SVG** | `.svg` | No (figure only) |
-| Network figure | [Reaction Network](view-reaction-network), Settings > Export & Import | `.svg`, `.png` | **SVG yes**: layout can be imported back |
-| Map figure | [Metabolic Map](view-metabolic-map), Map Settings > Actions | `.svg`, `.png` | No |
-| Protein figure | [Protein Domain Viewer](view-protein-domains), download icon | `.svg` | No |
+| Whole session (queries, results, layout) | Top bar, download arrow | `.json` | Yes: top bar, upload arrow ([Sessions](feature-sessions.md)) |
+| Routes as a figure | [Path Finder](view-path-finder.md), **Export SVG** | `.svg` | No (figure only) |
+| Network figure | [Reaction Network](view-reaction-network.md), Settings > Export & Import | `.svg`, `.png` | **SVG yes**: layout can be imported back |
+| Map figure | [Metabolic Map](view-metabolic-map.md), Map Settings > Actions | `.svg`, `.png` | No |
+| Protein figure | [Protein Domain Viewer](view-protein-domains.md), download icon | `.svg` | No |
 
 ---
 
@@ -54,5 +54,5 @@ The download icon in the Protein Domain Viewer header creates a publication-read
 ## Using figures in publications
 
 - Use **Publication** style for Path Finder so colours stay distinguishable for colour-blind readers.
-- Cite NEBULA and the databases it draws on; see [References](references#how-to-cite).
+- Cite NEBULA and the databases it draws on; see [References](references.md#how-to-cite).
 - Keep the session file as supplementary data so others can reproduce your view.

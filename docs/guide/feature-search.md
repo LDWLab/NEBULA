@@ -4,7 +4,7 @@ Open the search dock (click the bar or press <kbd>Ctrl</kbd>+<kbd>K</kbd>) and c
 
 | Mode | Label | You give | You get |
 |---|---|---|---|
-| Compound | **Cmpd** | A **Target** compound, and optionally a **Source** | Every reaction involved in making the target, and the minimal [Paths](concept-and-or-paths) to it. |
+| Compound | **Cmpd** | A **Target** compound, and optionally a **Source** | Every reaction involved in making the target, and the minimal [Paths](concept-and-or-paths.md) to it. |
 | Reaction | **Rxn** | A KEGG reaction ID (`R00217`) | The reaction's products, traced back like a compound search. |
 | Enzyme | **EC** | An EC number (`1.1.1.1`) | Every reaction that carries that EC number. |
 | Compound set | **Cmpds** | Several compounds, and **Any** or **All** | Every reaction that involves those compounds. |
@@ -15,18 +15,18 @@ Changing the mode clears the row so you start fresh.
 
 ## Cmpd: find how a compound is made
 
-This is the main mode and the only one that fills [Path Finder](view-path-finder).
+This is the main mode and the only one that fills [Path Finder](view-path-finder.md).
 
 1. Choose **Cmpd**.
 2. **Target \*:** type a name (`glutamate`) or ID (`C00025`) and pick from the list.
 3. **Source (optional):** a compound you want every route to start from.
 4. Press **Explore**, or wait a second after choosing the target.
 
-NEBULA expands the network from the seed compounds (generation 0) plus any source, traces back from the target, and keeps only complete routes. See [Generations](concept-generations) and [AND-OR logic and Paths](concept-and-or-paths).
+NEBULA expands the network from the seed compounds (generation 0) plus any source, traces back from the target, and keeps only complete routes. See [Generations](concept-generations.md) and [AND-OR logic and Paths](concept-and-or-paths.md).
 
 **What the Source does.** With no source, Paths may start from any seed compound. With a source, **every Path must consume it**, and compounds that are not seeds can be starting points. This is useful when your starting material is not in the seed set, for example "how is L-Glutamate made from pyruvate?"
 
-You can use compound names or IDs. `C` IDs are KEGG compounds; `Z` IDs are NEBULA's cofactor and metal pseudo-compounds ([Identifiers](concept-identifiers)).
+You can use compound names or IDs. `C` IDs are KEGG compounds; `Z` IDs are NEBULA's cofactor and metal pseudo-compounds ([Identifiers](concept-identifiers.md)).
 
 ---
 
@@ -38,7 +38,7 @@ Enter a KEGG reaction ID (`R` followed by five digits), for example `R00217`. NE
 
 ## EC: start from an enzyme
 
-Enter an EC number in the form `N.N.N.N` (for example `4.2.3.1`). You get every reaction in NEBULA's data annotated with that EC number. Click an EC button in [Metabolome Records](view-metabolome-records) to continue to the [Protein Domain Viewer](view-protein-domains).
+Enter an EC number in the form `N.N.N.N` (for example `4.2.3.1`). You get every reaction in NEBULA's data annotated with that EC number. Click an EC button in [Metabolome Records](view-metabolome-records.md) to continue to the [Protein Domain Viewer](view-protein-domains.md).
 
 ---
 
@@ -62,7 +62,7 @@ Every field suggests matches as you type, by name or ID. Pick one from the list 
 
 ## What a search returns
 
-All four modes fill [Metabolome Records](view-metabolome-records), [Reaction Network](view-reaction-network) and [Metabolic Map](view-metabolic-map). **Only Cmpd** fills [Path Finder](view-path-finder).
+All four modes fill [Metabolome Records](view-metabolome-records.md), [Reaction Network](view-reaction-network.md) and [Metabolic Map](view-metabolic-map.md). **Only Cmpd** fills [Path Finder](view-path-finder.md).
 
 The green number on a query row is how many reactions it returned. A query with no results shows no number.
 
@@ -70,7 +70,7 @@ The green number on a query row is how many reactions it returned. A query with 
 
 ## Searching several things at once
 
-Press **Add query** to add a row. Each row has its own mode and its own colour. See [Multi-search](feature-multi-search).
+Press **Add query** to add a row. Each row has its own mode and its own colour. See [Multi-search](feature-multi-search.md).
 
 ---
 

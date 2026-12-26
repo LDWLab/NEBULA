@@ -63,6 +63,6 @@ A theme changes everything: viewers, node colours, tour cards, Key pop-ups and t
 | Anywhere | <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd> | Open or close the search dock |
 | Anywhere | <kbd>Esc</kbd> | Close the dock, a pop-up, the docs or a tour |
 | Tour / Quick Help | <kbd>→</kbd> / <kbd>Enter</kbd>, <kbd>←</kbd> | Next / back |
-| [Path Finder](view-path-finder) | <kbd>↑</kbd> / <kbd>↓</kbd>, <kbd>Esc</kbd> | Step through Paths, clear selection |
-| [Reaction Network](view-reaction-network#keyboard-shortcuts) | <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> <kbd>Space</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>R</kbd> <kbd>G</kbd> <kbd>F</kbd> <kbd>H</kbd> | See the page |
-| [Metabolic Map](view-metabolic-map#mouse-and-keyboard) | <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>H</kbd> | See the page |
+| [Path Finder](view-path-finder.md) | <kbd>↑</kbd> / <kbd>↓</kbd>, <kbd>Esc</kbd> | Step through Paths, clear selection |
+| [Reaction Network](view-reaction-network.md#keyboard-shortcuts) | <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> <kbd>Space</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>R</kbd> <kbd>G</kbd> <kbd>F</kbd> <kbd>H</kbd> | See the page |
+| [Metabolic Map](view-metabolic-map.md#mouse-and-keyboard) | <kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>H</kbd> | See the page |

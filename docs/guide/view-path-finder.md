@@ -5,11 +5,11 @@
 1. *How many different ways can it be made from the seed compounds?*
 2. *What does each of those ways look like?*
 
-It shows every **minimal Path**: a smallest set of reactions that can all run, starting only from seed compounds (and any source you chose) and ending at your target. Where several reactions can make the same compound, you see exactly where Paths branch. With several targets, you see where their routes share steps, split and rejoin [[9]](references#ref-9).
+It shows every **minimal Path**: a smallest set of reactions that can all run, starting only from seed compounds (and any source you chose) and ending at your target. Where several reactions can make the same compound, you see exactly where Paths branch. With several targets, you see where their routes share steps, split and rejoin [[9]](references.md#ref-9).
 
 > **Note:** Path Finder is available for **Cmpd** searches (a target compound). It is empty for Rxn, EC and Cmpds searches. Each compound query gets its own set of Paths.
 
-Before you start, it helps to know [what a generation is](concept-generations) and [what "AND-OR" means](concept-and-or-paths). The short version: **a reaction (square) needs all its inputs; a compound (circle) needs just one of its producers.**
+Before you start, it helps to know [what a generation is](concept-generations.md) and [what "AND-OR" means](concept-and-or-paths.md). The short version: **a reaction (square) needs all its inputs; a compound (circle) needs just one of its producers.**
 
 ---
 
@@ -58,8 +58,8 @@ The graph runs **left to right**. Each column is a generation (`GEN 1`, `GEN 2` 
 | Symbol | Meaning |
 |---|---|
 | ![](sym:pf-reaction) | **Filled square.** A reaction used by at least one *listed* Path. It needs **all** its inputs. The reaction ID (`R#####`) is printed above it. |
-| ![](sym:pf-reaction-unlisted) | **Hollow square.** A valid *parallel* reaction that is on a route to the target but **not in any listed Path**. These appear when the Path list is capped (see [When the list is capped](concept-and-or-paths#when-the-list-is-capped)) and can be hidden. |
-| ![](sym:pf-reaction-deleted) | **Dashed red square with a struck-through ID.** You deleted this reaction in [Metabolome Records](view-metabolome-records). |
+| ![](sym:pf-reaction-unlisted) | **Hollow square.** A valid *parallel* reaction that is on a route to the target but **not in any listed Path**. These appear when the Path list is capped (see [When the list is capped](concept-and-or-paths.md#when-the-list-is-capped)) and can be hidden. |
+| ![](sym:pf-reaction-deleted) | **Dashed red square with a struck-through ID.** You deleted this reaction in [Metabolome Records](view-metabolome-records.md). |
 | ![](sym:pf-reaction-highlight) | **Highlight-coloured square.** Part of what you are hovering over or have selected. (The highlight colour depends on the theme: green in Pulsar, amber in the Publication export style.) |
 
 ### Branch points and shared compounds
@@ -82,7 +82,7 @@ The graph runs **left to right**. Each column is a generation (`GEN 1`, `GEN 2` 
 | ![](sym:pf-line-target) | **Coloured line** (several targets). Used only by the target of that colour. |
 | ![](sym:pf-line-shared) | **Dark line** (several targets). Shared by more than one target. |
 
-> **Tip:** Every one of these symbols is also in the **Key** button in the toolbar, and in the [symbol cheat sheet](symbols-cheat-sheet).
+> **Tip:** Every one of these symbols is also in the **Key** button in the toolbar, and in the [symbol cheat sheet](symbols-cheat-sheet.md).
 
 ---
 
@@ -174,11 +174,11 @@ When you search several compounds, an **All targets** chip appears next to the i
 | **All parallel routes** | Every route whose substrates are reached no later than their products. Includes same-generation (lateral) reactions. |
 | **Earliest only** | Only strictly generation-increasing routes. |
 
-See [AND-OR logic and Paths](concept-and-or-paths#route-modes). Changing mode re-runs the search.
+See [AND-OR logic and Paths](concept-and-or-paths.md#route-modes). Changing mode re-runs the search.
 
 ### Linked / Unlinked
 
-While **Linked** is on, whatever you select here **filters** the other viewers to exactly those reactions. A chip at the top of the other viewers tells you what they are showing. **Unlinked** turns this off. See [Linked selection](feature-linked-selection).
+While **Linked** is on, whatever you select here **filters** the other viewers to exactly those reactions. A chip at the top of the other viewers tells you what they are showing. **Unlinked** turns this off. See [Linked selection](feature-linked-selection.md).
 
 ### Key
 
@@ -224,7 +224,7 @@ Use the scroll wheel to zoom, drag to pan, the **+** and **−** buttons, and **
 
 ## What the numbers do *not* mean
 
-- A Path is **chemically complete**, not necessarily **biologically favourable**. NEBULA computes mechanistic reachability, not thermodynamics or kinetics, and it assumes all enzymes are available [[9]](references#ref-9)[[10]](references#ref-10).
+- A Path is **chemically complete**, not necessarily **biologically favourable**. NEBULA computes mechanistic reachability, not thermodynamics or kinetics, and it assumes all enzymes are available [[9]](references.md#ref-9)[[10]](references.md#ref-10).
 - **Depth** (the longest chain of reactions in a Path) and **generation** (when the expansion first reaches a compound) are measured separately, so they can differ.
 - A high **% of Paths** says the step is *common among the listed Paths*, not that it is the preferred one.
 

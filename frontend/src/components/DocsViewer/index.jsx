@@ -50,7 +50,8 @@ const extractOutline = (md) => {
 };
 
 const splitHref = (href = '') => {
-  const [slug, anchor] = href.split('#');
+  const [rawSlug, anchor] = href.split('#');
+  const slug = rawSlug.replace(/\.md$/i, '');
   return { slug, anchor };
 };
 

@@ -6,12 +6,12 @@ Path Finder does not list "a" route to your target. It lists **every minimal rou
 
 ## AND and OR
 
-Metabolic reachability has an **AND-OR** structure [[11]](references#ref-11):
+Metabolic reachability has an **AND-OR** structure [[11]](references.md#ref-11):
 
 - A **reaction is an AND**. It needs *all* of its substrates (apart from cofactors, which are assumed available). If one substrate cannot be made, the reaction cannot run.
 - A **compound is an OR**. It can be supplied by *any one* of the reactions that make it. Several producers means several alternatives.
 
-So a route to a target is not a line of compounds. It is a *reaction-centred subgraph*: each chosen reaction needs all its inputs, and each input is supplied by one of its alternative upstream reactions. Incomplete reactions are never traversed, which is how NEBULA avoids the "shortcut through ATP" problem of simple-graph pathfinders [[9]](references#ref-9).
+So a route to a target is not a line of compounds. It is a *reaction-centred subgraph*: each chosen reaction needs all its inputs, and each input is supplied by one of its alternative upstream reactions. Incomplete reactions are never traversed, which is how NEBULA avoids the "shortcut through ATP" problem of simple-graph pathfinders [[9]](references.md#ref-9).
 
 | In the drawing | Logic |
 |---|---|
@@ -23,13 +23,13 @@ So a route to a target is not a line of compounds. It is a *reaction-centred sub
 
 ## What is a Path?
 
-A **Path** is a *minimal, cycle-free set of reactions* that makes the target from seed compounds (and any source you gave) [[9]](references#ref-9)[[12]](references#ref-12)[[27]](references#ref-27)[[28]](references#ref-28):
+A **Path** is a *minimal, cycle-free set of reactions* that makes the target from seed compounds (and any source you gave) [[9]](references.md#ref-9)[[12]](references.md#ref-12)[[27]](references.md#ref-27)[[28]](references.md#ref-28):
 
 1. every reaction's inputs are available before it runs (from seeds, sources, cofactors or other reactions in the Path);
 2. no reaction can be removed without the target becoming unreachable;
 3. there are no circular dependencies.
 
-This is a *constructive* definition of a pathway: it does not depend on any organism's genome or on how a database labels its maps [[9]](references#ref-9).
+This is a *constructive* definition of a pathway: it does not depend on any organism's genome or on how a database labels its maps [[9]](references.md#ref-9).
 
 ---
 
@@ -90,4 +90,4 @@ With more than one compound query, **All targets** overlays their route graphs. 
 - **Diverges:** routes to different targets split at this compound.
 - **Merges:** different targets reach this compound by different reactions.
 
-See [Path Finder](view-path-finder#several-targets).
+See [Path Finder](view-path-finder.md#several-targets).

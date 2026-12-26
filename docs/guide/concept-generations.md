@@ -12,7 +12,7 @@ Imagine you start with a pantry of simple compounds (the **seed compounds**). Yo
 
 ## How NEBULA computes it
 
-NEBULA uses the *network expansion* method of Goldford and colleagues [[9]](references#ref-9)[[10]](references#ref-10) (an approach with a long history [[11]](references#ref-11)[[24]](references#ref-24)):
+NEBULA uses the *network expansion* method of Goldford and colleagues [[9]](references.md#ref-9)[[10]](references.md#ref-10) (an approach with a long history [[11]](references.md#ref-11)[[24]](references.md#ref-24)):
 
 1. **Seeds.** Expansion begins from a fixed seed set: compounds assumed available from the environment before any reaction. These are **generation 0**. Elemental metal centres are part of this set.
 2. **A reaction fires only when all its substrates are present**, including cofactors, at the current or an earlier generation. All enzymes are assumed available.
@@ -47,14 +47,14 @@ In the current dataset, 67 compounds are generation 0 and generations span 0 to 
 | **Source compound** | A compound *you* choose in the **Source** field. Searches need not begin within the global seed set. When you give a source, every Path must use it. |
 | **Cofactor** | NEBULA's cofactor-role compounds are the `Z` IDs. Metal centres and iron-sulfur clusters are seeds (generation 0) and are treated as always available, so Path Finder leaves them out of its nodes. Coenzymes such as NAD/NADP or CoA have their own generation: a route that needs them must first reach them. All `Z` compounds can be hidden in every viewer with the eye icon. |
 
-See [Cofactor filtering](feature-cofactors).
+See [Cofactor filtering](feature-cofactors.md).
 
 ---
 
 ## Reading generation numbers correctly
 
-- A **higher generation** means *further from the seeds* in the expansion. It does not mean "later in evolution" or "more complex" by itself, although the expansion has been used to argue about early metabolism [[9]](references#ref-9)[[16]](references#ref-16)[[17]](references#ref-17).
-- Generation is **not the number of steps in a Path.** A Path's *steps* (number of reactions) and *depth* (longest chain of reactions that must run in order) are measured separately. See [AND-OR logic and Paths](concept-and-or-paths).
-- Because the expansion is forward-only, it shows what *becomes reachable*, not *how*. Path Finder adds the reverse operation: it traces back from a target through every minimal route [[9]](references#ref-9).
+- A **higher generation** means *further from the seeds* in the expansion. It does not mean "later in evolution" or "more complex" by itself, although the expansion has been used to argue about early metabolism [[9]](references.md#ref-9)[[16]](references.md#ref-16)[[17]](references.md#ref-17).
+- Generation is **not the number of steps in a Path.** A Path's *steps* (number of reactions) and *depth* (longest chain of reactions that must run in order) are measured separately. See [AND-OR logic and Paths](concept-and-or-paths.md).
+- Because the expansion is forward-only, it shows what *becomes reachable*, not *how*. Path Finder adds the reverse operation: it traces back from a target through every minimal route [[9]](references.md#ref-9).
 
-**Limits:** the expansion assumes reactions are reversible and all enzymes available, so it says nothing about thermodynamics or kinetics. See [FAQ and limitations](reference-limitations-faq).
+**Limits:** the expansion assumes reactions are reversible and all enzymes available, so it says nothing about thermodynamics or kinetics. See [FAQ and limitations](reference-limitations-faq.md).

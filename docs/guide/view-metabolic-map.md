@@ -1,8 +1,8 @@
 # Metabolic Map
 
-The **Metabolic Map** places your results on the familiar **KEGG global metabolism map** (`ko01100`) [[1]](references#ref-1). It gives you a reference frame you may already know, with the generation of each compound as colour. This follows the idea of projecting data on a canonical layout used by RiboVision [[13]](references#ref-13).
+The **Metabolic Map** places your results on the familiar **KEGG global metabolism map** (`ko01100`) [[1]](references.md#ref-1). It gives you a reference frame you may already know, with the generation of each compound as colour. This follows the idea of projecting data on a canonical layout used by RiboVision [[13]](references.md#ref-13).
 
-Think of it as a *simplified* picture. KEGG maps draw reactions as arrows between individual compounds. They do not show that a reaction needs several substrates together, or how many molecules take part. For that, use [Reaction Network](view-reaction-network) or [Path Finder](view-path-finder).
+Think of it as a *simplified* picture. KEGG maps draw reactions as arrows between individual compounds. They do not show that a reaction needs several substrates together, or how many molecules take part. For that, use [Reaction Network](view-reaction-network.md) or [Path Finder](view-path-finder.md).
 
 ---
 
@@ -42,7 +42,7 @@ Think of it as a *simplified* picture. KEGG maps draw reactions as arrows betwee
 | ![](sym:mm-edge-merged) | **Pill reading `3 rxns`.** With Edges set to **Pruned**, several reactions between the same two compounds are merged into one edge. |
 | ![](sym:mm-edge-bridge) | **Dashed line.** A *bridge edge* created when you deleted a node, joining that node's neighbours. |
 
-A reaction with several substrates and products is drawn as one edge for every substrate-product pair. This is the standard "simple graph" projection and it is why this view cannot show stoichiometry; see [Hypergraphs and stoichiometry](concept-hypergraph).
+A reaction with several substrates and products is drawn as one edge for every substrate-product pair. This is the standard "simple graph" projection and it is why this view cannot show stoichiometry; see [Hypergraphs and stoichiometry](concept-hypergraph.md).
 
 <nebula-key view="metabolic-map"></nebula-key>
 
@@ -84,7 +84,7 @@ Type a compound name or ID and choose it. The view jumps to it. If it is not in 
 | **Edge Opacity** | Transparency of reaction lines. |
 | **Spacing** | Scales distances between compounds (custom layout). |
 | **Node & font size** | Size of dots and labels. |
-| **Path overlay** | Coloured outlines showing which search produced each compound and edge ([Multi-search](feature-multi-search)). |
+| **Path overlay** | Coloured outlines showing which search produced each compound and edge ([Multi-search](feature-multi-search.md)). |
 | **Edges: All / Pruned / None** | *All* draws every reaction; *Pruned* merges parallel reactions into one labelled edge (`3 rxns`); *None* hides all reaction edges (default). |
 | **Layout: Curved / Grid** | *Curved* draws smooth arcs. *Grid* routes right-angled lines with rounded corners and snaps nodes to a grid. |
 | **Structures** | Replace dots with 2D molecule drawings. |
@@ -138,12 +138,12 @@ Pinning a compound opens its card in the **Selection** panel with an external **
 
 ## Exporting
 
-**Download SVG** keeps the map as editable vector layers: your reaction paths, compound dots, labels, and (when switched on) the KEGG background lines, dots and region text. **Download PNG** gives a picture. See [Export and import](feature-export-import).
+**Download SVG** keeps the map as editable vector layers: your reaction paths, compound dots, labels, and (when switched on) the KEGG background lines, dots and region text. **Download PNG** gives a picture. See [Export and import](feature-export-import.md).
 
 ---
 
 ## Tips
 
-- Use the map to see *where* in metabolism a route lives; use [Path Finder](view-path-finder) to see *which* routes exist.
+- Use the map to see *where* in metabolism a route lives; use [Path Finder](view-path-finder.md) to see *which* routes exist.
 - Switch on **Show all map compounds** when your results are sparse; the grey dots give you a sense of scale.
-- If the picture is crowded, hide cofactors (eye icon in the top bar). See [Cofactor filtering](feature-cofactors).
+- If the picture is crowded, hide cofactors (eye icon in the top bar). See [Cofactor filtering](feature-cofactors.md).

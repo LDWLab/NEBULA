@@ -20,7 +20,7 @@ NEBULA is a web server for exploring metabolism together with the enzymes that r
 
 The user guide is in [`docs/guide/`](docs/guide/introduction.md) (Markdown with images) and is built into the application: press the **Help** button, then **Documentation**. Every viewer also has a **Key** button that explains each symbol it draws, and a guided tour and Quick Help are available from the Help menu. The application, documentation, and tour follow the active theme and share a **Display zoom** control (Aa − +) in the top-bar **Settings** menu and Help menu.
 
-Technical notes for developers: [`docs/nebula_scientific_description.md`](docs/nebula_scientific_description.md), [`docs/and_or_graph_traversal.md`](docs/and_or_graph_traversal.md), [`docs/color-system-inventory.md`](docs/color-system-inventory.md).
+Technical notes for developers: [`docs/nebula_scientific_description.md`](docs/nebula_scientific_description.md) and [`docs/and_or_graph_traversal.md`](docs/and_or_graph_traversal.md).
 
 ## Running locally
 
@@ -41,7 +41,9 @@ npm install
 npm run dev
 ```
 
-`run.sh` and `run.ps1` start and stop both services. To serve the built interface from the backend, run `npm run build` in `frontend/` (it writes to `backend/static`).
+Open `http://localhost:5173/NEBULA/` in your browser (or build the frontend with `npm run build` inside `frontend/` to write static assets to `backend/static` and serve directly from FastAPI at `http://localhost:8020/NEBULA/`).
+
+Convenience launchers `run.sh` (macOS/Linux) and `run.ps1` (Windows) manage both services using a root virtual environment (`python3 -m venv venv`, then `./run.sh install && ./run.sh start` or `.\run.ps1 install; .\run.ps1 start`). See [`.env.example`](.env.example) for optional environment variables.
 
 ## Docker / Docker Compose Deployment
 
@@ -63,13 +65,13 @@ ALLOWED_ORIGINS=http://localhost:8020,https://nebula.chemistry.gatech.edu
 
 By default, `docker-compose.yml` sets `ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-*}` and single-threaded BLAS variables (`OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`, `MKL_NUM_THREADS=1`), and monitors `http://127.0.0.1:8020/api/health` via the container healthcheck. To stop the container, run `docker compose down`.
 
-## Maintaining the documentation
+## Testing and documentation checks
 
-- Pages live in `docs/guide/*.md` and are listed in `docs/guide/manifest.json`. Images go in `docs/guide/images/`.
-- Symbols are defined once in `frontend/src/components/Key/keyData.js` (meanings) and `Glyphs.jsx` (drawings). Pages show them with `<nebula-key view="path-finder"></nebula-key>` or `![](sym:pf-seed)`, and the in-app **Key** buttons use the same data.
-- Citations use `[[9]](references#ref-9)`; the numbered list is `docs/guide/references.md`.
-- `npm run check:docs` checks links, anchors, images, glyph ids, citations and legacy names. `npm run check:docs-contrast` checks text contrast in all six themes.
-- Screenshots: start the backend and the dev server, then run `node scripts/capture-docs-screenshots.mjs` in `frontend/` (uses the installed Chrome or Edge through `playwright-core`; needs internet for the protein and KEGG scenes). Pass scene names to capture only some, for example `pf rn`.
+- **Backend tests:** `python -m unittest backend/tests/test_ec_protein_mapping.py`
+- **Frontend unit tests:** `node --test frontend/src/utils/keggLinks.test.js frontend/src/components/MolstarViewer/plddt.test.js frontend/src/components/ProteinViewer/exportProteinSvg.test.js`
+- **Documentation & contrast checks:** run `npm run check:docs` and `npm run check:docs-contrast` inside `frontend/` (or with `npm --prefix frontend run ...`).
+- **User guide maintenance:** Pages live in `docs/guide/*.md`, are listed in `docs/guide/manifest.json`, and use `.md` links (e.g., `[[9]](references.md#ref-9)`) so links work both in the in-app reader and on GitHub. Images go in `docs/guide/images/`, and reusable symbol definitions live in `frontend/src/components/Key/keyData.js` and `frontend/src/components/Key/Glyphs.jsx`.
+- **Screenshots:** with the backend and Vite dev server running, run `node scripts/capture-docs-screenshots.mjs` inside `frontend/` (uses installed Chrome or Edge via `playwright-core`; pass scene prefixes such as `pf rn` to recapture a subset).
 
 ## Data & Maintenance
 

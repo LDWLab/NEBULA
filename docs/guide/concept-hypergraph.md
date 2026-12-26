@@ -12,12 +12,12 @@ Take the reaction
 
 A simple graph would draw four arrows (A→C, A→D, B→C, B→D). That throws away the most important fact: **A and B are needed together, at the same time, to make C and D together.** A route that supplies A but never B cannot work, yet a simple graph cannot tell the difference.
 
-The standard way to keep this information comes from chemical reaction network theory [[7]](references#ref-7)[[8]](references#ref-8). In a **hypergraph**:
+The standard way to keep this information comes from chemical reaction network theory [[7]](references.md#ref-7)[[8]](references.md#ref-8). In a **hypergraph**:
 
 - the **vertices** are chemical species (compounds),
 - each **hyperedge** is a reaction, and it connects *two sets* of vertices: the set of reactants and the set of products.
 
-NEBULA stores every reaction this way, with its full reactant and product sets and their direction [[9]](references#ref-9).
+NEBULA stores every reaction this way, with its full reactant and product sets and their direction [[9]](references.md#ref-9).
 
 ---
 
@@ -41,15 +41,15 @@ In the Reaction Network, a complex is a **rounded rectangle**:
 
 ## Why enzymes are in the graph
 
-NEBULA adds a second layer to the stoichiometric one: **catalysis**. The enzyme (an EC number) is linked to the reactant and product complex of each reaction it catalyses. In turn each EC links to proteins, domains and structures. This makes the whole thing an *enzyme-annotated, stoichiometrically valid hypergraph* [[9]](references#ref-9).
+NEBULA adds a second layer to the stoichiometric one: **catalysis**. The enzyme (an EC number) is linked to the reactant and product complex of each reaction it catalyses. In turn each EC links to proteins, domains and structures. This makes the whole thing an *enzyme-annotated, stoichiometrically valid hypergraph* [[9]](references.md#ref-9).
 
-Because one reaction can have several EC numbers, and one EC number can serve many reactions, these links are many-to-many. The [Protein Domain Viewer](view-protein-domains) is the way to explore them.
+Because one reaction can have several EC numbers, and one EC number can serve many reactions, these links are many-to-many. The [Protein Domain Viewer](view-protein-domains.md) is the way to explore them.
 
 ---
 
 ## One reaction, several rows
 
-In the data, each reaction can appear in **both directions** (forward and reverse), and some reactions have **variants** that write a cofactor or metal explicitly (`R00470_v1`). See [Identifiers and data sources](concept-identifiers).
+In the data, each reaction can appear in **both directions** (forward and reverse), and some reactions have **variants** that write a cofactor or metal explicitly (`R00470_v1`). See [Identifiers and data sources](concept-identifiers.md).
 
 ---
 
@@ -57,9 +57,9 @@ In the data, each reaction can appear in **both directions** (forward and revers
 
 | Viewer | How hypergraph ideas show up |
 |---|---|
-| [Reaction Network](view-reaction-network) | The hypergraph itself: complexes, enzymes, stoichiometry. |
-| [Path Finder](view-path-finder) | A reaction is a single square that needs *all* its inputs (the "AND" in [AND-OR logic](concept-and-or-paths)). |
-| [Metabolic Map](view-metabolic-map) | A simplified projection: each reaction is shown as arrows between individual compounds, as KEGG does. |
-| [Metabolome Records](view-metabolome-records) | The equation column lists all reactants and products of each reaction. |
+| [Reaction Network](view-reaction-network.md) | The hypergraph itself: complexes, enzymes, stoichiometry. |
+| [Path Finder](view-path-finder.md) | A reaction is a single square that needs *all* its inputs (the "AND" in [AND-OR logic](concept-and-or-paths.md)). |
+| [Metabolic Map](view-metabolic-map.md) | A simplified projection: each reaction is shown as arrows between individual compounds, as KEGG does. |
+| [Metabolome Records](view-metabolome-records.md) | The equation column lists all reactants and products of each reaction. |
 
-**Further reading:** Feinberg, Horn and Jackson's formalism for reaction networks [[7]](references#ref-7)[[8]](references#ref-8); the NEBULA manuscript, "Representing Metabolic Spaces as Hypergraphs".
+**Further reading:** Feinberg, Horn and Jackson's formalism for reaction networks [[7]](references.md#ref-7)[[8]](references.md#ref-8); the NEBULA manuscript, "Representing Metabolic Spaces as Hypergraphs".

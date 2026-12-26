@@ -97,4 +97,4 @@ Abridged, with illustrative values:
 curl "https://nebula.chemistry.gatech.edu/api/backtrace/tree?target=C00025&mode=parallel&max_paths=6000"
 ```
 
-See [AND-OR logic and Paths](concept-and-or-paths) for what the numbers mean.
+See [AND-OR logic and Paths](concept-and-or-paths.md) for what the numbers mean.

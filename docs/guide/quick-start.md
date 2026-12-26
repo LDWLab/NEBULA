@@ -11,13 +11,13 @@ This walk-through traces **L-Glutamate** (KEGG `C00025`). In NEBULA's data it fi
 3. In **Target**, start typing `glutamate` and choose **L-Glutamate**.
 4. Wait a second, or press **Explore**. NEBULA expands the network from the seed compounds and traces back from your target.
 
-> **Tip:** Choose several targets with **Add query**. Each query gets its own colour, used in every viewer. See [Multi-search](feature-multi-search).
+> **Tip:** Choose several targets with **Add query**. Each query gets its own colour, used in every viewer. See [Multi-search](feature-multi-search.md).
 
 ---
 
 ## 2. Read the reactions: Metabolome Records
 
-The first viewer lists every reaction involved, one per row. The **transition** column says, for example, `3 -> 4`: the reactants were available at generation 3 and the product first appears at generation 4. See [Metabolome Records](view-metabolome-records).
+The first viewer lists every reaction involved, one per row. The **transition** column says, for example, `3 -> 4`: the reactants were available at generation 3 and the product first appears at generation 4. See [Metabolome Records](view-metabolome-records.md).
 
 ---
 
@@ -30,31 +30,31 @@ Click **Path Finder** in the switcher. You now see every *minimal* way to make L
 - **Dashed rings** mark compounds that more than one reaction can make: this is where routes branch.
 - Click a **Path** in the left list to highlight it; click a **compound** or **reaction** to highlight every Path through it.
 
-Press **Key** in the toolbar any time to see all symbols. Full guide: [Path Finder](view-path-finder).
+Press **Key** in the toolbar any time to see all symbols. Full guide: [Path Finder](view-path-finder.md).
 
 ---
 
 ## 4. See the whole network: Reaction Network
 
-Switch to **Reaction Network**. Each reaction is drawn as a reactant box, an enzyme oval and a product box between compound circles, one band per generation. Use the timeline at the bottom to play through generations. See [Reaction Network](view-reaction-network).
+Switch to **Reaction Network**. Each reaction is drawn as a reactant box, an enzyme oval and a product box between compound circles, one band per generation. Use the timeline at the bottom to play through generations. See [Reaction Network](view-reaction-network.md).
 
 ---
 
 ## 5. Place it on the map: Metabolic Map
 
-Switch to **Metabolic Map** to see your compounds on the KEGG global metabolism map. Open the settings arrow on the right and set **Edges** to **Pruned** to draw the reactions. See [Metabolic Map](view-metabolic-map).
+Switch to **Metabolic Map** to see your compounds on the KEGG global metabolism map. Open the settings arrow on the right and set **Edges** to **Pruned** to draw the reactions. See [Metabolic Map](view-metabolic-map.md).
 
 ---
 
 ## 6. Go to the enzyme
 
-Back in Metabolome Records, click a blue **EC** button. The Protein Domain Viewer shows the proteins that carry out that reaction, their domains, the active and binding sites, and the 3D structure. See [Protein Domain Viewer](view-protein-domains).
+Back in Metabolome Records, click a blue **EC** button. The Protein Domain Viewer shows the proteins that carry out that reaction, their domains, the active and binding sites, and the 3D structure. See [Protein Domain Viewer](view-protein-domains.md).
 
 ---
 
 ## 7. Save your work
 
-Use the download arrow in the top bar to export the whole session as a `.json` file, and the upload arrow to load it again. See [Sessions](feature-sessions).
+Use the download arrow in the top bar to export the whole session as a `.json` file, and the upload arrow to load it again. See [Sessions](feature-sessions.md).
 
 ---
 
@@ -63,4 +63,4 @@ Use the download arrow in the top bar to export the whole session as a `.json` f
 - **Path Finder is empty:** it is only available for **Cmpd** searches.
 - **Metabolic Map shows dots but no arrows:** edges are hidden by default; set **Edges** to **Pruned** or **All**.
 - **Interface or text too small?** Use the **Display zoom** (**Aa − +**) control in the top-bar **Settings** (gear) menu, the Help menu, or at the top of this page.
-- More answers: [FAQ and limitations](reference-limitations-faq).
+- More answers: [FAQ and limitations](reference-limitations-faq.md).

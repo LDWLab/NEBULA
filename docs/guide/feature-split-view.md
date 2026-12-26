@@ -20,7 +20,7 @@ The first pill chooses the left pane (highlighted in the brand colour), the seco
 |---|---|---|
 | **Metabolome Records** | **Reaction Network** | Read exact reactions while seeing the graph. |
 | **Metabolome Records** | **Path Finder** | Check a Path's reactions against the full list. |
-| **Path Finder** | **Metabolic Map** | See a Path and where it sits on the KEGG map (turn on [Linked](feature-linked-selection)). |
+| **Path Finder** | **Metabolic Map** | See a Path and where it sits on the KEGG map (turn on [Linked](feature-linked-selection.md)). |
 | **Metabolic Map** | **Reaction Network** | Compare the KEGG layout with the generation layout. |
 
 ---
@@ -42,4 +42,4 @@ Each pane keeps its **own** view controls (zoom, settings, timeline).
 ## Tips
 
 - Split view works best on wide screens (about 1440 px or more). On narrower screens, use one viewer at a time.
-- **Display zoom** ([Aa − +](feature-themes-accessibility)) scales interface panels and help text; use each viewer's own font controls to adjust labels inside graph canvases.
+- **Display zoom** ([Aa − +](feature-themes-accessibility.md)) scales interface panels and help text; use each viewer's own font controls to adjust labels inside graph canvases.
