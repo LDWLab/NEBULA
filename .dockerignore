@@ -18,16 +18,14 @@ backend/static/
 .git/
 .gitignore
 .pids/
+.vscode/
+.idea/
 .zed/
-.rules/
 .env
 
-# Notebooks and non-runtime documentation/rebuttal artifacts
-# NOTE: docs/guide/ and backend/data/ are intentionally preserved!
+# Notebooks, analysis outputs, and non-runtime docs/drafts
 notebooks/
-docs/*.docx
-docs/*.md
-docs/rebuttal_assets/
-docs/analysis/
-docs/data_processing/
-REMEDIATION_PLAN.md
+reports/
+/*.md
+docs/*
+!docs/guide/

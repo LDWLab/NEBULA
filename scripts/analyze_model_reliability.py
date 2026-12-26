@@ -12,7 +12,7 @@ Live mode (--fetch-live) additionally queries:
   - AlphaFold Protein Structure Database API (mean pLDDT, pLDDT < 70 / < 50 rates)
 
 Outputs:
-  docs/rebuttal_assets/model_reliability_summary.json
+  reports/model_reliability_summary.json
 """
 from __future__ import annotations
 
@@ -39,7 +39,7 @@ import requests
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BACKEND_DIR = REPO_ROOT / "backend"
 DATA_DIR = BACKEND_DIR / "data"
-OUT_DIR = REPO_ROOT / "docs" / "rebuttal_assets"
+OUT_DIR = REPO_ROOT / "reports"
 
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))

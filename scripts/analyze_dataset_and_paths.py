@@ -1,5 +1,5 @@
 """Quantitative dataset, hypergraph topology, and pathway enumeration analysis
-for NEBULA (Reviewer Comment 1.1).
+for NEBULA.
 
 Computes:
   1. Exact entity counts and source breakdowns across all bundled data files:
@@ -18,8 +18,8 @@ Computes:
      step counts, depths, and truncation rates.
 
 Outputs:
-  docs/rebuttal_assets/dataset_summary.json
-  docs/rebuttal_assets/fig_r1_data_and_paths.png
+  reports/dataset_summary.json
+  reports/dataset_and_paths.png
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BACKEND_DIR = REPO_ROOT / "backend"
 DATA_DIR = BACKEND_DIR / "data"
-OUT_DIR = REPO_ROOT / "docs" / "rebuttal_assets"
+OUT_DIR = REPO_ROOT / "reports"
 
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
@@ -741,7 +741,7 @@ def main() -> None:
         total_budget_s=args.fp_budget,
     )
 
-    fig_path = OUT_DIR / "fig_r1_data_and_paths.png"
+    fig_path = OUT_DIR / "dataset_and_paths.png"
     plot_summary_figure(entities, topo, pruned_records, fp_records, fig_path)
 
     # Strip internal plot histograms before JSON serialization (keep clean binned dict instead)
